@@ -3,7 +3,7 @@ name: sdd-clarify
 description: Resolve open questions in an SDD spec by asking the user targeted questions one at a time and writing the answers back into spec.md (Clarifications section and the affected requirements). Use after sdd-specify when the spec has [NEEDS CLARIFICATION] markers, unresolved edge cases, Readiness gaps, or [ASSUMED] items the user should confirm, or when the user asks to clarify a spec.
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 0.1.0
   part-of: sdd-skills
 ---
 
@@ -18,6 +18,10 @@ This skill does one step of the workflow. When it is done, report and name the n
 ## Choose the target
 
 Use the folder the user names. Otherwise pick the most recent folder whose spec or change has status `draft`; confirm it with the user only when more than one folder qualifies.
+
+## Work in the feature worktree
+
+Run `sh scripts/worktree.sh check <NNNN-summary>` for the target folder (conventions §1). If it does not print `OK`, tell the user the worktree path it prints (or that the worktree is missing) and stop; never do this step on the base branch.
 
 ## Steps
 
@@ -35,7 +39,7 @@ Use the folder the user names. Otherwise pick the most recent folder whose spec 
    - Change the affected text: rewrite the requirement or edge case, remove the marker, delete a confirmed item from Assumptions, update Open Questions and Readiness.
    - New requirements or edge cases take new IDs (highest + 1). Never renumber.
 5. **Validate.** Run `sh scripts/validate.sh <folder>`. Fix every FAIL.
-6. **Update status.** If no markers and no unresolved edge cases remain (and, for tiers M and L, every Readiness row is Clear), set `status: clarified` in frontmatter and in the `docs/sdd/README.md` row. Update `updated` in both.
+6. **Update status.** If no markers and no unresolved edge cases remain (and, for tiers M and L, every Readiness row is Clear), set `status: clarified` and update `updated` in frontmatter, then run `sh scripts/index.sh docs/sdd`.
 7. **Report.** List what changed and what remains open. Next step: `sdd-review` (tiers M and L) or `sdd-plan`.
 
 ## Rules

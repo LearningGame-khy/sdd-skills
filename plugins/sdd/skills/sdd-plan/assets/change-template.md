@@ -39,7 +39,7 @@ updated: {{YYYY-MM-DD}}
 <!-- tiers: M, L -->
 ## Added Requirements
 
-<!-- guide: New requirements, numbered after the target's highest REQ-ID. Same block format as spec.md. Write None if nothing is added. -->
+<!-- guide: New requirements, numbered after the target's highest REQ-ID. Same block format as spec.md. For XS and S, delete this section when nothing is added; for M and L write None. -->
 
 <!-- repeat: one block per added requirement -->
 
@@ -55,7 +55,7 @@ updated: {{YYYY-MM-DD}}
 <!-- tiers: M, L -->
 ## Modified Requirements
 
-<!-- guide: Existing requirements whose block changes (statement, scenarios, priority, or verification). Give the full new block (no partial edits), plus the previous statement and the reason. If only scenarios change, Previous is "unchanged" and Reason says which scenario was added or changed. Write None if nothing is modified. -->
+<!-- guide: Existing requirements whose block changes (statement, scenarios, priority, or verification). Give the full new block (no partial edits), plus the previous statement and the reason. If only scenarios change, Previous is "unchanged" and Reason says which scenario was added or changed. For XS and S, delete this section when nothing is modified; for M and L write None. -->
 
 <!-- repeat: one block per modified requirement -->
 
@@ -73,7 +73,7 @@ updated: {{YYYY-MM-DD}}
 <!-- tiers: M, L -->
 ## Removed Requirements
 
-<!-- guide: Write None if nothing is removed. Removed IDs are never reused. -->
+<!-- guide: For XS and S, delete this section when nothing is removed; for M and L write None. Removed IDs are never reused. -->
 
 | REQ-ID | Reason | Migration |
 |---|---|---|

@@ -12,6 +12,7 @@ import re
 import sys
 
 RESULTS = []
+ASSETS = ""
 FOLDER_RE = re.compile(r"^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 GATE_RE = re.compile(r"^Gate: (PASS|BLOCKED \(\d+ open\))$")
@@ -104,14 +105,60 @@ def section(body, name):
     return ""
 
 
-def table_rows(text):
-    rows = []
+def split_cells(line):
+    """Split a table row on '|', ignoring pipes inside `code spans` and escaped pipes (\\|)."""
+    text = line.strip()
+    if text.startswith("|"):
+        text = text[1:]
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    cells, cur, in_code, i = [], "", False, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\" and i + 1 < len(text) and text[i + 1] == "|":
+            cur += "|"
+            i += 2
+            continue
+        if ch == "`":
+            in_code = not in_code
+        if ch == "|" and not in_code:
+            cells.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+        i += 1
+    cells.append(cur.strip())
+    return cells
+
+
+def tables(text):
+    """List of (header cells, rows as dicts keyed by header) for each table in text."""
+    out = []
+    current = None
     for line in text.split("\n"):
-        line = line.strip()
-        if line.startswith("|") and not re.match(r"^\|[\s:|-]+\|$", line):
-            cells = [c.strip() for c in line.strip("|").split("|")]
-            rows.append(cells)
-    return rows[1:] if rows else []  # drop header row
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            current = None
+            continue
+        if re.match(r"^\|[\s:|-]+\|$", stripped):
+            continue  # separator row
+        cells = split_cells(stripped)
+        if current is None:
+            current = (cells, [])
+            out.append(current)
+        else:
+            current[1].append({h: (cells[i] if i < len(cells) else "") for i, h in enumerate(current[0])})
+    return out
+
+
+def table_rows(text):
+    """Data rows of every table in text, as dicts keyed by column name (header row excluded)."""
+    return [row for _, rows in tables(text) for row in rows]
+
+
+def first(row):
+    """The first cell of a row (the ID column)."""
+    return next(iter(row.values()), "") if row else ""
 
 
 def ids_in(text, prefix_re):
@@ -124,6 +171,12 @@ class Template:
     def __init__(self, path):
         text = read(path)
         self.meta, body = split_frontmatter(text)
+        # Table headers allowed in each section, keyed by a heading pattern.
+        self.table_headers = []  # (heading regex, set of header tuples)
+        for head, sec in h2_sections(body):
+            heads = {tuple(h) for h, _ in tables(sec)}
+            if heads:
+                self.table_headers.append((self._pattern(head), heads))
         self.headings = []  # (regex, repeatable, tiers or None = required for every size)
         lines = body.split("\n")
         last_marker = False
@@ -229,6 +282,16 @@ def check_markdown(path, kind, templates):
         ok = False
         add("FAIL", "headings", path, f"unexpected heading(s): {doc_heads[i:]}")
     for head, sec in h2_sections(body):
+        allowed = next((hs for pat, hs in tpl.table_headers if pat.match(head)), None)
+        if allowed is None:
+            continue
+        for header, _ in tables(sec):
+            if tuple(header) not in allowed:
+                ok = False
+                expected = " | ".join(sorted(allowed, key=len)[0]) if len(allowed) == 1 else " or ".join(" | ".join(h) for h in sorted(allowed))
+                add("FAIL", "table-header", path,
+                    f"section '{head}': table columns '{' | '.join(header)}' differ from the template ('{expected}')")
+    for head, sec in h2_sections(body):
         if not strip_comments(sec).strip():
             ok = False
             add("FAIL", "empty-section", path, f"section '{head}' is empty (write None or N/A — <reason>)")
@@ -280,8 +343,8 @@ def check_req_block(path, rid, block, scenarios, need_previous=False):
 def table_ids(body, section_name, prefix):
     ids = []
     for row in table_rows(section(body, section_name)):
-        if row and re.match(prefix + r"\d+$", row[0]):
-            ids.append(row[0])
+        if re.match(prefix + r"\d+$", first(row)):
+            ids.append(first(row))
     return ids
 
 
@@ -301,10 +364,10 @@ def spec_ids(path):
     body = body if meta is not None else ""
     reqs = [rid for rid, _, _ in req_blocks(body)]
     mns = table_ids(body, "Must Not", "MN-")
-    ecs_rows = [r for r in table_rows(section(body, "Edge Cases")) if r and re.match(r"EC-\d+$", r[0])]
+    ecs_rows = [r for r in table_rows(section(body, "Edge Cases")) if re.match(r"EC-\d+$", first(r))]
     scs = table_ids(body, "Success Metrics", "SC-")
-    covered = [r[0] for r in ecs_rows if len(r) > 4 and r[4].lower().startswith("covered")]
-    return {"REQ": reqs, "MN": mns, "EC": [r[0] for r in ecs_rows], "SC": scs, "EC_covered": covered}
+    covered = [first(r) for r in ecs_rows if r.get("Status", "").lower().startswith("covered")]
+    return {"REQ": reqs, "MN": mns, "EC": [first(r) for r in ecs_rows], "SC": scs, "EC_covered": covered}
 
 
 def check_spec(path, meta, body):
@@ -327,13 +390,13 @@ def check_spec(path, meta, body):
     elif markers:
         add("WARN", "clarification", path, f"{markers} open [NEEDS CLARIFICATION] marker(s)")
     known = set(ids["REQ"])
-    for name, col in (("Must Not", 2), ("Edge Cases", 3)):
+    for name in ("Must Not", "Edge Cases"):
         for row in table_rows(section(body, name)):
-            if len(row) > col and re.match(r"(MN|EC)-\d+$", row[0]):
-                for ref in re.findall(r"REQ-\d{3,}", row[col]):
+            if re.match(r"(MN|EC)-\d+$", first(row)):
+                for ref in re.findall(r"REQ-\d{3,}", row.get("Related REQ", "")):
                     if ref not in known:
-                        add("WARN", "references", path, f"{row[0]} refers to {ref}, which is not a requirement in this spec")
-    unresolved = [r[0] for r in table_rows(section(body, "Edge Cases")) if len(r) > 4 and r[4].lower().startswith("unresolved")]
+                        add("WARN", "references", path, f"{first(row)} refers to {ref}, which is not a requirement in this spec")
+    unresolved = [first(r) for r in table_rows(section(body, "Edge Cases")) if r.get("Status", "").lower().startswith("unresolved")]
     if unresolved:
         add("WARN", "edge-cases", path, f"unresolved edge cases: {unresolved}")
     # technology test: ignore code spans (user-facing commands may appear there)
@@ -396,7 +459,7 @@ def check_plan(path, meta, body, folder, docs_root):
         add("FAIL", "plan", path, "plan.md without spec.md in the same folder")
         return
     ids = spec_ids(spec)
-    trace = {r[0] for r in table_rows(section(body, "Requirements Traceability")) if r}
+    trace = {first(r) for r in table_rows(section(body, "Requirements Traceability"))}
     needed = ids["REQ"] + ids["MN"] + ids["SC"] + ids["EC_covered"]
     missing = [i for i in needed if i not in trace]
     if missing:
@@ -410,7 +473,7 @@ def check_plan(path, meta, body, folder, docs_root):
     if constitution and os.path.isfile(constitution):
         _, cbody = split_frontmatter(read(constitution))
         principles = table_ids(cbody or "", "Principles", "P-")
-        checked = {r[0] for r in table_rows(section(body, "Constitution Check")) if r}
+        checked = {first(r) for r in table_rows(section(body, "Constitution Check"))}
         miss = [p for p in principles if p not in checked]
         if miss:
             add("WARN", "constitution-check", path, f"principles not in Constitution Check: {miss}")
@@ -426,7 +489,7 @@ def check_review(path, meta, body):
         merged = False
         if os.path.isfile(spec):
             _, sbody = split_frontmatter(read(spec))
-            merged = any(r and re.search(r"\b\d{4}-[a-z0-9]", r[0]) for r in table_rows(section(sbody or "", "Change History")))
+            merged = any(re.search(r"\b\d{4}-[a-z0-9]", first(r)) for r in table_rows(section(sbody or "", "Change History")))
         if not merged:
             add("WARN", "source-hash", path, f"{meta.get('target')} changed after this review finished")
     lines = [l for l in body.rstrip().split("\n") if l.strip()]
@@ -436,9 +499,8 @@ def check_review(path, meta, body):
     if rounds > 3:
         add("FAIL", "rounds", path, f"{rounds} rounds (max 3)")
     for row in table_rows(section(body, "Decision Ledger")):
-        if row and re.match(r"D-\d+$", row[0]) and len(row) > 4:
-            if row[4] not in ("open", "approved", "rejected", "deferred"):
-                add("FAIL", "ledger", path, f"{row[0]}: invalid status {row[4]!r}")
+        if re.match(r"D-\d+$", first(row)) and row.get("Status", "") not in ("open", "approved", "rejected", "deferred"):
+            add("FAIL", "ledger", path, f"{first(row)}: invalid status {row.get('Status')!r}")
 
 
 def check_verify(path, meta, body):
@@ -453,12 +515,10 @@ def check_verify(path, meta, body):
     for name in ("Requirement Coverage", "Must Not Checks", "Edge Case Coverage", "Success Metrics",
                  "Constitution Compliance", "Deterministic Checks"):
         for row in table_rows(section(body, name)):
-            if not row:
-                continue
-            res = row[-1] if name != "Deterministic Checks" else (row[3] if len(row) > 3 else "")
+            res = row.get("Result", "")
             if res not in allowed:
-                add("FAIL", "results", path, f"{name}: invalid result {res!r} for {row[0]}")
-            results.append((name, row[0], res))
+                add("FAIL", "results", path, f"{name}: invalid result {res!r} for {first(row)}")
+            results.append((name, first(row), res))
     if any(r == "NEEDS-HUMAN" for _, _, r in results) and "Human Verification Needed" not in [h for h, _ in h2_sections(body)]:
         add("FAIL", "human-check", path, "NEEDS-HUMAN results require the Human Verification Needed section (add it with the template heading)")
     has_fail = any(r == "FAIL" for _, _, r in results)
@@ -472,23 +532,96 @@ def check_verify(path, meta, body):
 
 
 def check_constitution(path, meta, body):
-    rows = [r for r in table_rows(section(body, "Principles")) if r and re.match(r"P-\d+$", r[0])]
+    rows = [r for r in table_rows(section(body, "Principles")) if re.match(r"P-\d+$", first(r))]
     if not rows:
         add("FAIL", "principles", path, "no P-NN principle rows")
-    report_dupes(path, [r[0] for r in rows], "P")
-    listed = {r[0] for r in table_rows(section(body, "Non-Automated Principles")) if r}
+    report_dupes(path, [first(r) for r in rows], "P")
+    listed = {first(r) for r in table_rows(section(body, "Non-Automated Principles"))}
     for r in rows:
-        if len(r) > 4 and r[4] not in ("lint", "typecheck", "test", "CI", "review", "prose-only"):
-            add("WARN", "principles", path, f"{r[0]}: unknown enforcement {r[4]!r}")
-        if len(r) > 4 and r[4] in ("review", "prose-only") and r[0] not in listed:
-            add("WARN", "principles", path, f"{r[0]} is enforced by {r[4]} but missing from Non-Automated Principles")
+        enforcement = r.get("Enforcement", "")
+        if enforcement not in ("lint", "typecheck", "test", "CI", "review", "prose-only"):
+            add("WARN", "principles", path, f"{first(r)}: unknown enforcement {enforcement!r}")
+        if enforcement in ("review", "prose-only") and first(r) not in listed:
+            add("WARN", "principles", path, f"{first(r)} is enforced by {enforcement} but missing from Non-Automated Principles")
 
 
-def check_index(path, body, docs_root):
-    listed = set(re.findall(r"\[(\d{4}-[a-z0-9-]+)\]", body))
+def folder_dates(folder):
+    dates = []
+    for f in os.listdir(folder):
+        p = os.path.join(folder, f)
+        if f.endswith(".md") and os.path.isfile(p):
+            meta, _ = split_frontmatter(read(p))
+            if meta and DATE_RE.match(meta.get("updated", "")):
+                dates.append(meta["updated"])
+        elif f == "tasks.json":
+            try:
+                u = json.loads(read(p)).get("updated", "")
+                if DATE_RE.match(u):
+                    dates.append(u)
+            except (json.JSONDecodeError, AttributeError):
+                pass
+    return max(dates) if dates else ""
+
+
+def index_rows(docs_root):
+    """Rows of the feature index, generated from each folder's spec.md or change.md."""
+    folders = sorted(n for n in os.listdir(docs_root) if os.path.isdir(os.path.join(docs_root, n)) and FOLDER_RE.match(n))
+    info = {}
+    for name in folders:
+        folder = os.path.join(docs_root, name)
+        for doc in ("spec.md", "change.md"):
+            p = os.path.join(folder, doc)
+            if os.path.isfile(p):
+                meta, _ = split_frontmatter(read(p))
+                info[name] = (doc, meta or {})
+                break
+    rows = []
+    for name in folders:
+        if name not in info:
+            continue
+        doc, meta = info[name]
+        if doc == "spec.md":
+            kind = "feature"
+            changers = [n[:4] for n, (d, m) in info.items()
+                        if d == "change.md" and m.get("target") == name and m.get("status") == "merged"]
+            notes = "changed by " + ", ".join(changers) if changers else ""
+        else:
+            kind = "change → " + meta.get("target", "")[:4]
+            notes = ""
+        rows.append(f"| {name[:4]} | [{name}]({name}/) | {kind} | {meta.get('size', '')} | "
+                    f"{meta.get('status', '')} | {folder_dates(os.path.join(docs_root, name))} | {notes} |")
+    return rows
+
+
+def render_index(docs_root, assets):
+    tpl = read(os.path.join(assets, TEMPLATE_FILES["index"]))
+    rows = index_rows(docs_root)
+    dates = [r.split("|")[6].strip() for r in rows if r.split("|")[6].strip()]
+    updated = max(dates) if dates else ""
+    if not updated:
+        cmeta, _ = split_frontmatter(read(os.path.join(docs_root, "constitution.md"))) if os.path.isfile(os.path.join(docs_root, "constitution.md")) else (None, "")
+        updated = (cmeta or {}).get("updated", "")
+    text = tpl.replace("{{YYYY-MM-DD}}", updated)
+    text = text.replace("{{ROWS}}\n", "".join(r + "\n" for r in rows))
+    return text
+
+
+def check_index(path, body, docs_root, assets):
+    actual = [l.strip() for l in body.split("\n") if l.strip().startswith("|")][2:]
+    expected = index_rows(docs_root)
+    if actual != expected:
+        add("WARN", "index", path, "the feature index is out of date; run scripts/index.sh")
+
+
+def check_numbers(docs_root):
+    seen = {}
     for name in sorted(os.listdir(docs_root)):
-        if os.path.isdir(os.path.join(docs_root, name)) and FOLDER_RE.match(name) and name not in listed:
-            add("WARN", "index", path, f"folder {name} has no row in the feature index")
+        if os.path.isdir(os.path.join(docs_root, name)) and FOLDER_RE.match(name):
+            seen.setdefault(name[:4], []).append(name)
+    for num, names in seen.items():
+        if len(names) > 1:
+            add("WARN", "duplicate-number", docs_root,
+                f"folders share number {num}: {names}; decide which one to renumber (for example during pull request review)")
 
 
 # ---------------------------------------------------------------- tasks.json
@@ -556,6 +689,12 @@ def check_tasks(path, folder, docs_root, assets):
         expected = bool(same) and not clash
         if "parallel" in t and t.get("parallel") is not expected:
             add("WARN", "parallel", path, f"{tid}: parallel should be {str(expected).lower()} (wave {wave.get(tid)})")
+    waves = {}
+    for t in active:
+        waves.setdefault(wave.get(t.get("id")), []).append(t.get("id"))
+    if waves:
+        summary = " | ".join("+".join(waves[w]) for w in sorted(waves))
+        add("PASS", "waves", path, f"waves (tasks in the same wave may run in parallel): {summary}")
 
     # requirement references and coverage
     source = (data.get("source") or {}).get("document", "")
@@ -611,12 +750,12 @@ def plan_files(plan_path):
         return set(), set()
     _, body = split_frontmatter(read(plan_path))
     rows = table_rows(section(body or "", "File Plan"))
-    return {r[0].strip("`") for r in rows if r}, {r[2] for r in rows if len(r) > 2}
+    return {r.get("Path", "").strip("`") for r in rows} - {""}, {r.get("Component", "") for r in rows} - {""}
 
 
 def change_files(body):
-    rows = [r for r in table_rows(section(body, "Impact")) if len(r) >= 3]
-    return {r[0].strip("`") for r in rows}, {r[2] for r in rows}
+    rows = table_rows(section(body, "Impact"))
+    return {r.get("Path", "").strip("`") for r in rows} - {""}, {r.get("Component", "") for r in rows} - {""}
 
 
 # ---------------------------------------------------------------- driver
@@ -638,6 +777,7 @@ def check_folder(folder, docs_root, templates, assets):
     if "change.md" in files and "plan.md" in files:
         add("FAIL", "folder", folder, "a change folder has no plan.md (design notes go in change.md Impact)")
     cross_check_status(folder, files, docs_root)
+    check_identity(folder, name, files)
     for f in sorted(files):
         p = os.path.join(folder, f)
         if os.path.isdir(p):
@@ -651,6 +791,23 @@ def check_folder(folder, docs_root, templates, assets):
             check_tasks(p, folder, docs_root, assets)
         elif f.endswith(".md") and f != "data-model.md":
             check_file(p, docs_root, templates)
+
+
+def check_identity(folder, name, files):
+    """Every document names its own folder in `feature`; renumbering must update all of them (conventions §1)."""
+    for f in sorted(files):
+        p = os.path.join(folder, f)
+        value = None
+        if f.endswith(".md") and os.path.isfile(p):
+            meta, _ = split_frontmatter(read(p))
+            value = (meta or {}).get("feature")
+        elif f == "tasks.json":
+            try:
+                value = json.loads(read(p)).get("feature")
+            except (json.JSONDecodeError, AttributeError):
+                continue
+        if value is not None and value != name:
+            add("FAIL", "identity", p, f"feature is {value!r} but the folder is {name!r}; update it after renaming the folder")
 
 
 STATUS_ORDER = ["draft", "clarified", "spec-reviewed", "planned", "plan-reviewed", "tasked",
@@ -678,8 +835,8 @@ def cross_check_status(folder, files, docs_root):
     if docs_root and os.path.isfile(index):
         name = os.path.basename(folder.rstrip("/"))
         for row in table_rows(read(index)):
-            if len(row) > 4 and name in row[1] and row[4] != status:
-                add("WARN", "index", index, f"{name}: index status {row[4]!r} differs from {doc} status {status!r}")
+            if name in row.get("Folder", "") and row.get("Status") != status:
+                add("WARN", "index", index, f"{name}: index status {row.get('Status')!r} differs from {doc} status {status!r}")
 
 
 def check_file(path, docs_root, templates):
@@ -706,7 +863,7 @@ def check_file(path, docs_root, templates):
     elif kind == "constitution":
         check_constitution(path, meta, body)
     elif kind == "index":
-        check_index(path, body, docs_root)
+        check_index(path, body, docs_root, ASSETS)
 
 
 def find_docs_root(path):
@@ -721,18 +878,98 @@ def find_docs_root(path):
         cur = parent
 
 
+def git(*args, cwd="."):
+    import subprocess
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return r.returncode, r.stdout.strip()
+
+
+def base_branch(cwd):
+    """Default branch to compare against: $SDD_BASE_BRANCH, origin/HEAD, main, or master."""
+    env = os.environ.get("SDD_BASE_BRANCH")
+    if env:
+        return env
+    code, out = git("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD", cwd=cwd)
+    if code == 0 and out:
+        return out
+    for name in ("main", "master"):
+        if git("rev-parse", "--verify", "--quiet", name, cwd=cwd)[0] == 0:
+            return name
+    return ""
+
+
+def scope(folder):
+    """Print files changed on this branch that are neither SDD documents nor planned (conventions §14)."""
+    folder = os.path.abspath(folder)
+    code, top = git("rev-parse", "--show-toplevel", cwd=folder)
+    if code != 0:
+        print("NOT-RUN scope: not a git repository")
+        return 2
+    base = base_branch(top)
+    if not base:
+        print("NOT-RUN scope: no base branch found (set SDD_BASE_BRANCH)")
+        return 2
+    _, branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=top)
+    if branch == base.split("/")[-1]:
+        print(f"WARN scope: on the base branch {branch}; SDD work happens on a feature branch in a worktree")
+    code, mb = git("merge-base", "HEAD", base, cwd=top)
+    if code != 0:
+        print(f"NOT-RUN scope: no merge-base between HEAD and {base}")
+        return 2
+    _, diff = git("diff", "--name-only", mb, cwd=top)
+    _, untracked = git("ls-files", "--others", "--exclude-standard", cwd=top)
+    changed = sorted({p for p in (diff + "\n" + untracked).split("\n") if p})
+    docs_rel = os.path.relpath(os.path.dirname(folder), top).replace(os.sep, "/") + "/"
+    if os.path.isfile(os.path.join(folder, "plan.md")):
+        planned, _ = plan_files(os.path.join(folder, "plan.md"))
+        source = "plan.md File Plan"
+    elif os.path.isfile(os.path.join(folder, "change.md")):
+        _, cbody = split_frontmatter(read(os.path.join(folder, "change.md")))
+        planned, _ = change_files(cbody or "")
+        source = "change.md Impact"
+    else:
+        print("NOT-RUN scope: no plan.md or change.md in the folder")
+        return 2
+    print(f"BASE {base} {mb}")
+    print(f"BRANCH {branch}")
+    print(f"PLANNED-FROM {source}")
+    for p in changed:
+        if p.startswith(docs_rel):
+            continue
+        print(("PLANNED " if p in planned else "UNPLANNED ") + p)
+    for p in sorted(planned - set(changed)):
+        print("UNCHANGED " + p)
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("target")
     ap.add_argument("--assets", required=True)
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--quiet", action="store_true", help="hide PASS lines")
+    ap.add_argument("--scope", action="store_true", help="list changed files against the plan (scope.sh)")
+    ap.add_argument("--index", action="store_true", help="print the generated feature index (index.sh)")
+    ap.add_argument("--write", action="store_true", help="with --index: write docs/sdd/README.md")
     args = ap.parse_args(argv)
+    if args.scope:
+        return scope(args.target)
+    if args.index:
+        text = render_index(os.path.abspath(args.target), args.assets)
+        if args.write:
+            with open(os.path.join(args.target, "README.md"), "w", encoding="utf-8") as fh:
+                fh.write(text)
+            print(f"wrote {os.path.join(args.target, 'README.md')}")
+        else:
+            sys.stdout.write(text)
+        return 0
 
     target = args.target
     if not os.path.exists(target):
         print(f"FAIL target {target}: does not exist")
         return 2
+    global ASSETS
+    ASSETS = args.assets
     templates = load_templates(args.assets)
     docs_root = find_docs_root(target)
     if docs_root is None:
@@ -750,6 +987,7 @@ def main(argv):
             for f in ("README.md", "constitution.md"):
                 if os.path.isfile(os.path.join(abs_t, f)):
                     check_file(os.path.join(abs_t, f), docs_root, templates)
+            check_numbers(abs_t)
             for name in sorted(os.listdir(abs_t)):
                 p = os.path.join(abs_t, name)
                 if os.path.isdir(p):

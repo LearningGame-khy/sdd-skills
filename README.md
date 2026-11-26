@@ -32,7 +32,7 @@ Each feature goes through the same loop, scaled to its size:
 4. **Implement** — work through dependency-ordered tasks inside the planned files
 5. **Verify** — prove each requirement with evidence; gaps become new tasks
 
-Changes to an existing feature are written as deltas (`sdd-change`) and merged back into the original spec once verified, so specs stay current.
+Each feature runs on its own branch in its own git worktree, so several can move forward in parallel; `main` changes only when you merge a branch. Changes to an existing feature are written as deltas (`sdd-change`) and merged back into the original spec once verified, so specs stay current.
 
 ---
 
@@ -54,8 +54,8 @@ npx skills add LearningGame-khy/sdd-skills
 Then, in your project:
 
 ```
-/sdd-init         # once: project principles and the feature index
-/sdd-specify      # describe a new feature
+/sdd-init         # once: project principles and the feature index (merge its branch into main)
+/sdd-specify      # describe a new feature; continue in the worktree it creates
 ```
 
 For team, organization, offline installs, and updates, see [Install](docs/how-to/install.md) and [Update](docs/how-to/update.md). New here? Follow [Your first feature](docs/tutorials/your-first-feature.md).

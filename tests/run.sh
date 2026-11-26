@@ -99,6 +99,12 @@ mutate "dependency cycle" "FAIL dependencies" \
 mutate "spec edited after the plan" "WARN source-hash" \
   "printf '\nExtra line.\n' >> $f1/spec.md"
 
+# --- table headers: columns must match the template (name and order) --------------
+mutate "edge-case table with Status and Related REQ swapped" "FAIL table-header" \
+  "python3 -IB -c \"import re;p='$f1/spec.md';t=open(p).read();sec=re.search(r'\\n## Edge Cases\\n.*?(?=\\n## )',t,re.S).group(0);sw=lambda l: l if not l.startswith('|') else (lambda c: '|'+'|'.join(c[:3]+[c[4],c[3]]+c[5:])+'|')(l.strip('|').split('|'));open(p,'w').write(t.replace(sec,chr(10).join(sw(l) for l in sec.split(chr(10)))))\""
+mutate "renamed table column" "FAIL table-header" \
+  "sed -i 's/^| Change | Merged | Type | IDs affected |\$/| Change | Date | Type | IDs affected |/' $f1/spec.md"
+
 # --- size tiers: sections for larger sizes are optional below that size -------------
 mutate "size M spec without a tier M/L section (Readiness)" "FAIL headings" \
   "python3 -IB -c \"import re;p='$f1/spec.md';t=open(p).read();open(p,'w').write(re.sub(r'\\n## Readiness\\n.*?(?=\\n## )','',t,flags=re.S))\""
@@ -116,6 +122,43 @@ mut_xs "NEEDS-HUMAN without a Human Verification section" "FAIL human-check" \
   "sed -i '0,/| PASS |\$/s//| NEEDS-HUMAN |/' $c2/verify-report.md"
 mut_xs "XS section placed out of template order" "FAIL headings" \
   "python3 -IB -c \"p='$c2/change.md';t=open(p).read();i=t.index('\\n## Intent');j=t.index('\\n## Baseline');k=t.index('\\n## ',j+3);open(p,'w').write(t[:i]+t[j:k]+t[i:j]+t[k:])\""
+
+# --- renumbering: every document must name its folder --------------------------------
+mutate "folder renamed without updating feature fields" "FAIL identity" \
+  "mv $f1 0009-tag-bookmarks"
+
+# --- duplicate numbers are reported, not fixed -------------------------------------
+mutate "two folders with the same number" "WARN duplicate-number" \
+  "cp -R $f1 0001-another-feature"
+
+# --- worktree.sh and scope.sh in a real repository ----------------------------------
+if command -v git >/dev/null 2>&1; then
+  r="$tmp/repo"; rm -rf "$r"; mkdir -p "$r/src" "$r/docs/sdd/0001-x"
+  g() { d=$1; shift; git -C "$d" -c user.name=t -c user.email=t@example.invalid "$@" >/dev/null 2>&1; }
+  (cd "$r" && git init -q -b main && printf '.worktrees/\n' > .gitignore && echo a > src/a.py && echo c > src/c.py \
+    && printf -- '---\ntemplate: plan@1.1.0\n---\n\n# Plan\n\n## File Plan\n\n| Path | Action | Component |\n|---|---|---|\n| src/a.py | modify | core |\n' > docs/sdd/0001-x/plan.md \
+    && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -q -m init)
+  out=$(cd "$r" && sh "$scripts/worktree.sh" create 0001-x)
+  wt="$r/.worktrees/0001-x"
+  case "$out" in CREATED*) ok "worktree: create makes .worktrees/<name> on sdd/<name>";; *) bad "worktree: create failed: $out";; esac
+  [ "$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null)" = "sdd/0001-x" ] && ok "worktree: branch is sdd/0001-x" || bad "worktree: wrong branch"
+  (cd "$wt" && sh "$scripts/worktree.sh" check 0001-x >/dev/null) && ok "worktree: check passes inside the worktree" || bad "worktree: check failed inside"
+  (cd "$r" && sh "$scripts/worktree.sh" check 0001-x | grep -q ELSEWHERE) && ok "worktree: check points to the worktree from main" || bad "worktree: check from main"
+  # work on the branch: a planned edit, an unplanned new file, an SDD document
+  echo a2 > "$wt/src/a.py"; echo b > "$wt/src/b.py"; echo '{}' > "$wt/docs/sdd/0001-x/tasks.json"
+  # someone else changes main, and main is merged into the feature branch
+  echo c2 > "$r/src/c.py"; g "$r" commit -qam "other work on main"
+  (cd "$wt" && git add src/a.py && git -c user.name=t -c user.email=t@example.invalid commit -qm wip && git -c user.name=t -c user.email=t@example.invalid merge -q --no-edit main) >/dev/null 2>&1
+  [ "$(cat "$wt/src/c.py")" = "c2" ] && ok "scope setup: main was merged into the feature branch" || bad "scope setup: merge from main did not happen"
+  sc=$(cd "$wt" && sh "$scripts/scope.sh" docs/sdd/0001-x)
+  echo "$sc" | grep -qx "PLANNED src/a.py" && ok "scope: planned change listed as PLANNED" || bad "scope: planned change"
+  echo "$sc" | grep -qx "UNPLANNED src/b.py" && ok "scope: untracked unplanned file listed as UNPLANNED" || bad "scope: unplanned file"
+  echo "$sc" | grep -q "src/c.py" && bad "scope: change merged in from main was listed" || ok "scope: changes merged in from main are excluded"
+  echo "$sc" | grep -q "docs/sdd" && bad "scope: SDD documents were listed" || ok "scope: SDD documents are ignored"
+  git -C "$r" worktree remove --force "$wt" >/dev/null 2>&1 || true
+else
+  echo "skip worktree/scope tests: git not available"
+fi
 
 # --- validate.sh outside docs/sdd must not crash ---------------------------------
 o="$tmp/outside"

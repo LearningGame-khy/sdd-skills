@@ -165,6 +165,6 @@ None
 
 ## Change History
 
-| Change | Date | Type | IDs affected |
+| Change | Merged | Type | IDs affected |
 |---|---|---|---|
 | [0002-overdue-date-override](../0002-overdue-date-override/change.md) | 2026-11-26 | feature | REQ-004, REQ-005, MN-02, EC-03, EC-07 |

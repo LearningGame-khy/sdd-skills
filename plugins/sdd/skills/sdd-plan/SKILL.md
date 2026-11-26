@@ -3,7 +3,7 @@ name: sdd-plan
 description: Write the technical plan (plan.md) for an SDD feature from its spec.md — architecture, reuse of existing code, boundaries, decisions, data model, interfaces, file plan, and a traceability table that maps every requirement to how it will be verified. Use after the spec is ready (and reviewed for tiers M and L), or when the user asks to plan or design a specified feature.
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 0.1.0
   part-of: sdd-skills
 ---
 
@@ -24,6 +24,10 @@ Pick the folder the user names, or the most recent feature with status `clarifie
 - the tier is M or L and `spec-review.md` does not end with `Gate: PASS` → `sdd-review`.
 The user may choose to continue anyway; record that choice in the plan's Risks & Trade-offs.
 
+## Work in the feature worktree
+
+Run `sh scripts/worktree.sh check <NNNN-summary>` for the target folder (conventions §1). If it does not print `OK`, tell the user the worktree path it prints (or that the worktree is missing) and stop; never do this step on the base branch.
+
 ## Steps
 
 1. **Read** `spec.md`, `docs/sdd/constitution.md`, and the parts of the codebase the feature touches. Search for existing modules, helpers, and patterns that do part of the job. Tag every codebase fact `[VERIFIED: path:line]` only if you read it now; otherwise `[ASSUMED]`.
@@ -37,7 +41,7 @@ The user may choose to continue anyway; record that choice in the plan's Risks &
 9. **Constitution Check (after designing).** Record PASS, FAIL, or N/A per principle. Every FAIL needs a Complexity Justification row with the user's approval quoted in Approved by.
 10. **Unknowns.** Technical questions you cannot answer get `[NEEDS CLARIFICATION: ...]` in Technical Context; ask the user one at a time before finishing.
 11. **Validate.** Run `sh scripts/validate.sh docs/sdd/NNNN-<summary>`. Fix every FAIL (traceability gaps included).
-12. **Status.** Set the spec's `status: planned` and update the `docs/sdd/README.md` row.
+12. **Status.** Set the spec's `status: planned` and run `sh scripts/index.sh docs/sdd`.
 13. **Report.** Summarize the approach, reused code, new dependencies, constitution exceptions, and the next step: `sdd-review` of the plan (tiers M and L) or `sdd-tasks`.
 
 ## Rules

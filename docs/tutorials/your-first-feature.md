@@ -2,9 +2,11 @@
 
 This walkthrough takes one feature from a request to verified code. It follows the run recorded in [examples/bm](../examples/bm/): adding tags to `bm`, a small Python bookmark manager. Open the files there to see what each step produces.
 
-**Before you start:** [install](../how-to/install.md) the skills and open your agent in the project folder. The project should be a git repository so verification can name the exact code range.
+**Before you start:** [install](../how-to/install.md) the skills and open your agent in the project folder. The project must be a git repository.
 
-You can call each skill by name (`/sdd-specify`) or just ask ("write a spec for tagging bookmarks"); the agent picks the skill. Every skill ends by telling you the next step.
+**Branches and worktrees.** SDD work never happens on `main`. Each feature or change gets its own worktree at `.worktrees/NNNN-summary/` on a branch `sdd/NNNN-summary`, created by the skill that starts it, so several features can move forward in parallel. You merge each branch into `main` yourself, usually through a pull request.
+
+You can call each skill by name (`/sdd-specify`) or just ask ("write a spec for tagging bookmarks"); the agent picks the skill. Each skill does one step, tells you the next one, and stops. Run every step after `sdd-specify` inside the feature's worktree; a skill started elsewhere tells you where the worktree is.
 
 ## 1. Set up the project — `sdd-init`
 
@@ -14,7 +16,9 @@ You can call each skill by name (`/sdd-specify`) or just ask ("write a spec for 
 
 The agent reads your README, build files, CI, and test setup, then proposes 5 to 9 principles. Each principle names the tool that enforces it (a lint rule, the type checker, the test suite, CI) or is marked `review` / `prose-only`. Accept or edit the list.
 
-**Result:** `docs/sdd/constitution.md` and the feature index `docs/sdd/README.md`. See the example [constitution](../examples/bm/docs/sdd/constitution.md).
+**Result:** `docs/sdd/constitution.md` and the feature index `docs/sdd/README.md`, on the branch `sdd/constitution` in `.worktrees/constitution/`. See the example [constitution](../examples/bm/docs/sdd/constitution.md).
+
+Commit the branch and merge it into `main` before starting features: every feature branch starts from `main` and needs the constitution there.
 
 ## 2. Write the spec — `sdd-specify`
 
@@ -22,7 +26,7 @@ The agent reads your README, build files, CI, and test setup, then proposes 5 to
 /sdd-specify Let users tag bookmarks: bm tag <id> <tag>..., bm untag, and bm list --tag <tag>.
 ```
 
-The agent picks a size tier (it asks if unsure; this example is `M`), creates `docs/sdd/0001-tag-bookmarks/`, and writes `spec.md`: scenarios, requirements, must-nots, edge cases, success metrics, and scope. Each requirement is one EARS sentence with a scenario and a verification method, for example:
+The agent picks a size tier (it asks if unsure; this example is `M`), creates the worktree `.worktrees/0001-tag-bookmarks/` on the branch `sdd/0001-tag-bookmarks`, and writes `docs/sdd/0001-tag-bookmarks/spec.md` there: scenarios, requirements, must-nots, edge cases, success metrics, and scope. Each requirement is one EARS sentence with a scenario and a verification method, for example:
 
 > When the user runs `bm list --tag <tag>`, the bm shall print only the bookmarks that carry that tag, in the same order and line format as `bm list`.
 
@@ -86,6 +90,18 @@ The agent runs the validator, your tests, lint, and type checks, then works back
 - `passed` — every requirement has evidence.
 - `gaps-found` — each gap becomes a new task (or, as in the example, a separate change).
 - `needs-human` — steps for you to check by hand; report the results and the agent records them.
+
+## 9. Merge the branch
+
+When verification passes, the agent tells you how to finish; it does not touch `main` itself:
+
+```bash
+git push -u origin sdd/0001-tag-bookmarks     # then open a pull request
+git worktree remove .worktrees/0001-tag-bookmarks
+git branch -d sdd/0001-tag-bookmarks           # after the merge
+```
+
+If two branches picked the same number, decide during review which one to renumber; after merging, `validate.sh` warns about folders that share a number. If `docs/sdd/README.md` conflicts, run `scripts/index.sh docs/sdd` instead of merging it by hand.
 
 ## Next
 

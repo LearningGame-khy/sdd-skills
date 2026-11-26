@@ -14,7 +14,8 @@ shared/                           source of every file copied into the skills
   references/conventions.md       the rules every skill follows
   references/lenses/              review lenses (sdd-review only)
   assets/                         templates and tasks.schema.json
-  scripts/                        next-number.sh, hash.sh, validate.sh, validate.py
+  scripts/                        next-number.sh, hash.sh, validate.sh, validate.py,
+                                  index.sh, scope.sh, worktree.sh
 tools/                            sync, version check, release build
 tests/                            script tests and invalid fixtures
 docs/                             documentation and examples
@@ -41,6 +42,7 @@ The tests cover:
 - the helper scripts;
 - validation of every example under `docs/examples/` and every `tests/fixtures/valid-*` (must pass), and every `tests/fixtures/invalid-*` (must fail);
 - mutation tests that break the example on purpose and expect the validator to catch it;
+- `worktree.sh` and `scope.sh` in a throwaway git repository (worktree creation, merges from `main`, unplanned and untracked files);
 - relative links in `README.md` and `docs/`.
 
 Install `jsonschema` (`pip install jsonschema`) for the full schema check.

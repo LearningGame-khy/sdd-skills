@@ -3,7 +3,7 @@ name: sdd-review
 description: Review an SDD spec.md, plan.md, or change.md from several angles (product, engineering, qa, security, ux lenses) and record findings, decisions, and a pass/blocked gate in spec-review.md, plan-review.md, or change-review.md. Reviewing is read-only; approved fixes are applied afterwards with the user's consent. Use for tier M and L features before planning and before task breakdown, or whenever the user asks to review a spec, plan, or change.
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 0.1.0
   part-of: sdd-skills
 ---
 
@@ -14,6 +14,10 @@ Multi-lens review of one SDD document, in at most 3 rounds.
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
 This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
+## Work in the feature worktree
+
+Run `sh scripts/worktree.sh check <NNNN-summary>` for the target folder (conventions §1). If it does not print `OK`, tell the user the worktree path it prints (or that the worktree is missing) and stop; never do this step on the base branch.
 
 ## Setup
 
@@ -62,7 +66,7 @@ Count open findings as defined in the template Summary guide. Stop when nothing 
 ## Finish
 
 1. Fill Summary, including the final target body hash (`sh scripts/hash.sh <target>`, after all approved changes), and write the last line: `Gate: PASS` or `Gate: BLOCKED (<n> open)`.
-2. If the gate passed, set the status in `spec.md` (or `change.md`; plan.md has no status): `spec-reviewed` after a spec or change review, `plan-reviewed` after a plan review. Update the `docs/sdd/README.md` row.
+2. If the gate passed, set the status in `spec.md` (or `change.md`; plan.md has no status): `spec-reviewed` after a spec or change review, `plan-reviewed` after a plan review. Run `sh scripts/index.sh docs/sdd`.
 3. Report: rounds run, stop reason, decisions taken, anything deferred or still open, and the next step (`sdd-plan` after a spec review, `sdd-tasks` after a plan or change review). If blocked, say exactly what the user must decide.
 
 ## Rules

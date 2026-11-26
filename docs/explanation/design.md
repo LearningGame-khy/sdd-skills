@@ -36,6 +36,12 @@ The spec says what and why; the plan says how. The test: if a sentence stays tru
 
 The skills use only the Agent Skills standard frontmatter, plain `sh` and `python3` scripts, and no agent-specific variables. They run in Claude Code and in other agents. When a script cannot run, the skills tell the agent to apply the same rule by hand and record the check as not run.
 
+## Parallel work on branches
+
+Every feature or change lives on its own branch in its own worktree, never on `main`. Several features can therefore be specified, built, and verified at the same time without touching each other, and `main` only changes when you merge a reviewed branch. Two consequences are handled on purpose by people, not by the skills: a number picked twice by parallel branches is renumbered during review, and the generated feature index is rebuilt with a script when branches meet.
+
+Verification looks only at what this branch changed (from the merge-base with `main`), so work merged in from `main` never counts against the feature. A changed file that the plan did not list is never judged by the agent: you decide whether it belongs to the feature.
+
 ## No self-updating
 
 The skills never check for updates or contact a server. You choose when to update through your install channel ([Update](../how-to/update.md)).

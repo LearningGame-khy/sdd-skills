@@ -10,7 +10,7 @@ The example [0002-untag-ignore-case](../examples/bm/docs/sdd/0002-untag-ignore-c
 /sdd-change bm untag should ignore case, like bm tag does.
 ```
 
-The agent finds the target spec (`0001-tag-bookmarks`), picks a size tier, creates the next folder (`0002-untag-ignore-case/`), and writes `change.md`:
+The agent finds the target spec (`0001-tag-bookmarks`, which must already be merged into `main`), picks a size tier, creates the worktree `.worktrees/0002-untag-ignore-case/` on the branch `sdd/0002-untag-ignore-case`, and writes `change.md` there:
 
 - **Baseline** — the target spec's hash and highest IDs when the change was written.
 - **Behavior Analysis** (bug fixes) — how to reproduce, what happens today, which requirement should hold, and whether the spec or the code is wrong.
@@ -38,7 +38,7 @@ The same skills as for a new feature. Protected Behavior rows get regression che
 
 Merging requires a `passed` verification and a target spec that has not changed since the Baseline. The agent prepares the edit of the target spec (removed, then modified, then added requirements), marks obsolete clarifications, edge cases, and plan rows `(superseded by 0002)`, and adds a Change History row. It shows you the diff and writes only after you approve.
 
-After merging, the change's status is `merged`, and the feature index shows `changed by 0002` on the target. If the target had a verify report, re-run `/sdd-verify` on it.
+After merging, the change's status is `merged`, and the feature index shows `changed by 0002` on the target. The edits to the target spec live on the change's branch: merge that branch into `main` (pull request) and remove the worktree. The change's own verify report is the evidence for the changed requirements; the target's report is not re-run.
 
 ## Tips
 

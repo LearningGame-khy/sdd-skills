@@ -3,7 +3,7 @@ name: sdd-tasks
 description: Break an SDD plan.md (or a change.md) into an ordered, dependency-aware task list in tasks.json, where every task names the requirements it serves, the files it touches, and how its completion is verified. Use after sdd-plan (or after sdd-change for changes), or when the user asks for tasks or an implementation checklist.
 license: MIT
 metadata:
-  version: 0.3.0
+  version: 0.1.0
   part-of: sdd-skills
 ---
 
@@ -21,6 +21,10 @@ This skill does one step of the workflow. When it is done, report and name the n
 - **Change folder:** `change.md` must exist, with its Impact table filled. For tiers M and L, `change-review.md` should end with `Gate: PASS`.
 - If `tasks.json` already exists, this is an update: keep every existing task and ID, append new tasks, and never renumber.
 
+## Work in the feature worktree
+
+Run `sh scripts/worktree.sh check <NNNN-summary>` for the target folder (conventions §1). If it does not print `OK`, tell the user the worktree path it prints (or that the worktree is missing) and stop; never do this step on the base branch.
+
 ## Steps
 
 1. **Read** the source (`spec.md` + `plan.md`, or `change.md` + the target spec) and `docs/sdd/constitution.md`.
@@ -33,10 +37,10 @@ This skill does one step of the workflow. When it is done, report and name the n
    - `verification`: method, the test file or command, and `doneWhen` — what is observably true when the task is finished, and that the method can actually confirm. A code task checked only by `typecheck` cannot claim behavior; pair it with a test task.
    - Deferred review decisions in the source's Open Questions (or the plan's Risks) either get a task or stay listed; mention them in the report.
    - Requirements verified by `manual check` get a `kind: checkpoint` task with `verification.method: manual`; it is completed by `sdd-verify` when the human result is recorded.
-   - `dependsOn`: only real prerequisites; omit the field when there are none. Omit `parallel`: `validate.sh` computes the waves, and you report them.
+   - `dependsOn`: only real prerequisites; omit the field when there are none. Omit `parallel`: `validate.sh` computes the waves and prints them on its `PASS waves` line (shown without `--quiet`); report that line.
    - `optional: true` only for supporting work that can be deferred without failing verification. Omit fields that keep their defaults (`optional`, `origin`, `note`) unless needed, and write short arrays on one line (`"files": ["src/a.py"]`).
 4. **Hash and validate.** Now that the source is final for this step, set `source.bodySha256` from `sh scripts/hash.sh <source>`. Run `sh scripts/validate.sh docs/sdd/NNNN-<summary>`. Fix every FAIL (schema, unknown IDs, uncovered requirements, cycles) and any `parallel` WARN (only possible if you wrote `parallel`).
-5. **Status.** Set the spec or change `status: tasked`; update the `docs/sdd/README.md` row.
+5. **Status.** Set the spec or change `status: tasked`, then run `sh scripts/index.sh docs/sdd`.
 6. **Report.** Number of tasks per phase, the waves that can run in parallel, checkpoints that need a human, and the next step: `sdd-implement`.
 
 ## Rules

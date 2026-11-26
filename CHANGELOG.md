@@ -4,50 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-11-26
-
-### Changed
-
-- Shorter documents for small work. Template sections that only matter for larger work are marked `<!-- tiers: M, L -->` (or `S, M, L`) and are left out for smaller sizes; they can be added back with the same heading when needed. Templates `spec`, `plan`, `change`, `verify-report`, and `tasks` move to version 1.1.0. Documents written with 1.0.0 templates still validate.
-- `tasks.json`: `dependsOn` and `parallel` are optional; `validate.sh` computes the waves. Short arrays go on one line, and size XS work usually needs one to three tasks.
-- Size tiers judge interface changes by compatibility: new options or changed messages no longer push work to `M`; only breaking an existing interface or migrating stored data does.
-- Measured: the XS example (`bm` 0002) shrinks from 319 to 188 lines; with Codex, one request came to 195 lines as XS, against 248 when it was sized M under the old rule. For an S feature, spec, plan, and verify report shrink by about a quarter, and reviews are skipped as before.
-- The `todo` example's change 0003 now shows a complete XS run with the shorter documents.
-
-### Added
-
-- Validator checks: a change must change at least one requirement or spec item (unless it is a refactor), and a `NEEDS-HUMAN` result requires the Human Verification section.
-
-## [0.2.0] - 2026-11-26
-
-### Changed
-
-- Every skill now does one step and stops: it names the next step but never starts another sdd-* skill unless the user asks. Pre-approved answers to questions are not a request to continue (found when Codex ran a whole change flow in one request).
-- The verify report template gains an "Unrelated changes in the range (not gaps)" line under Scope Drift.
-- README shortened to an overview; installation, updating, usage, reference, and design notes moved to `docs/` (tutorials, how-to guides, reference, explanation).
-- The complete `bm` run moved from `tests/fixtures/` to `docs/examples/bm/` and is now the reference example for the tests.
-- New example `docs/examples/todo`, produced with OpenAI Codex, and Codex notes in the install guide (read-only `.git` in the default sandbox).
-- Release archives include `docs/`, so the README links work offline.
-
-### Fixed
-
-- `sdd-verify` no longer reports the SDD documents themselves (`docs/sdd/`) or files from unrelated commits in the range as scope drift; unrelated changes are listed separately.
-- Re-running `sdd-verify` closes earlier gaps: their tasks become `done` or `skipped` with the reason.
-- The validator no longer warns that a review is stale after a change was merged into the reviewed spec, and ignores `skipped` tasks when checking parallelism and file scope.
-- Release archives are now byte-identical across machines: file modes are fixed (644, or 755 for `.sh`) instead of following the local umask. Shell scripts also keep their executable bit when unzipped with tools that honor it.
-
 ## [0.1.0] - 2026-11-26
 
+First public release.
+
 ### Added
 
-- Nine skills: `sdd-init`, `sdd-specify`, `sdd-clarify`, `sdd-review`, `sdd-plan`, `sdd-tasks`, `sdd-implement`, `sdd-verify`, `sdd-change`.
-- Templates (version 1.0.0): constitution, feature index, spec, change, plan, review, tasks (`tasks.json` with JSON Schema), verify report.
-- Shared conventions: output layout under `docs/sdd/NNNN-<summary>/`, ID rules, EARS requirements, size tiers (XS, S, M, L), status values, body hashes, evidence tags.
-- Review lenses: product, engineering, qa, security, ux.
-- Scripts: `next-number.sh`, `hash.sh`, `validate.sh`.
-- Claude Code plugin marketplace (`sdd@sdd-skills`) and `npx skills` support.
+- **Nine skills** following the open Agent Skills format, for Claude Code, Codex, and other agents: `sdd-init`, `sdd-specify`, `sdd-clarify`, `sdd-review`, `sdd-plan`, `sdd-tasks`, `sdd-implement`, `sdd-verify`, `sdd-change`. Each skill does one step, names the next one, and stops; pre-approved answers are not a request to continue.
+- **Worktree workflow.** All SDD work happens on a feature branch `sdd/NNNN-summary` in its own worktree `.worktrees/NNNN-summary/`, never on the base branch, so features can run in parallel. `sdd-specify`, `sdd-change`, and `sdd-init` create the worktree; later skills check that they run inside it. Merging into the base branch is left to the user, and so is resolving number collisions between parallel branches (the validator warns about duplicates).
+- **Fixed templates** (version 1.1.0) under `docs/sdd/NNNN-summary/`: constitution, generated feature index, spec, change, plan, review (`spec-review.md`, `plan-review.md`, `change-review.md`), `tasks.json` with JSON Schema, and verify report.
+- **Size tiers** XS, S, M, L. Smaller sizes skip clarification, reviews, and the understanding check, and template sections marked for larger work (`<!-- tiers: M, L -->`) are left out, so XS and S documents stay short. Size is judged by compatibility: only breaking an existing interface or migrating stored data makes work M.
+- **Conventions** shared by every skill: output layout, permanent IDs, EARS requirements with scenarios and verification methods, spec-versus-plan boundary, status values, body hashes that ignore frontmatter, evidence tags, deferred review decisions carried into later steps.
+- **Review lenses** product, engineering, qa, security, and ux, with checklists, severity and confidence, a decision ledger, at most three rounds, and a final `Gate:` line.
+- **Changes as deltas.** `sdd-change` writes only the added, modified, and removed requirements plus the behavior to protect, and merges a verified change back into the original spec with a Change History row.
+- **Verification with evidence.** `sdd-verify` proves each requirement clause by clause, asks a human only when the documents call for a manual check, records human results across re-runs, turns gaps into tasks, and closes earlier gaps on re-verification.
+- **Scripts** shipped in every skill: `validate.sh` (structure, table columns read by name, IDs, EARS shape, traceability, task graph, verdict versus evidence, status cross-checks, duplicate numbers, stale index), `index.sh` (generated feature index, also used to resolve merge conflicts in it), `scope.sh` (files changed on the feature branch since the merge-base, against the plan; unplanned files are decided by the user), `worktree.sh`, `next-number.sh`, and `hash.sh`.
+- **Distribution:** Claude Code plugin marketplace (`sdd@sdd-skills`), `npx skills`, and a reproducible release archive with `SHA256SUMS`.
+- **Documentation** under `docs/`: tutorial, how-to guides (install, update, change a feature, contribute), reference (skills, artifacts, validator), design principles, and two complete example runs (`bm` with Claude Code, `todo` with Codex).
 
-[Unreleased]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/LearningGame-khy/sdd-skills/releases/tag/v0.1.0

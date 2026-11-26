@@ -50,7 +50,7 @@
       "$ref": "#/$defs/date"
     },
     "baseCommit": {
-      "description": "Commit the implementation started from (git rev-parse HEAD at the first task). sdd-verify uses baseCommit..HEAD as the code range.",
+      "description": "Deprecated and ignored: the verification range now starts at the merge-base of the feature branch and the base branch (scripts/scope.sh). Kept so older task lists stay valid.",
       "type": "string",
       "pattern": "^[0-9a-f]{7,40}$"
     },

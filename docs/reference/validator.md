@@ -40,4 +40,13 @@ SUMMARY fail=1 warn=1 pass=12 not-run=0
 | `tasks.json` | JSON Schema; unique IDs; known dependencies; no cycles; `parallel` matches the computed waves; requirement IDs exist; every requirement has a task; files and boundaries stay within the plan; source hash |
 | Reviews | final `Gate:` line; at most 3 rounds; decision statuses; target changed after the review |
 | `verify-report.md` | result values; the verdict matches the rows (any FAIL → `gaps-found`, any NEEDS-HUMAN → `needs-human`) and the frontmatter |
-| Cross-checks | the document status against review gates and the feature index row; review-only principles are listed as non-automated |
+| Tables | column names and order match the template table in the same section; values are read by column name |
+| Cross-checks | the document status against review gates; the feature index is current (`index.sh`); folders that share a number; review-only principles are listed as non-automated |
+
+## Related scripts
+
+| Script | Use |
+|---|---|
+| `index.sh [docs/sdd] [--print]` | Regenerate the feature index (or print it) |
+| `scope.sh docs/sdd/NNNN-summary` | List files changed on the feature branch: `PLANNED`, `UNPLANNED`, `UNCHANGED`, with the merge-base as `BASE` |
+| `worktree.sh create NAME` / `check NAME` / `base` | Create the feature worktree, check that you are in it, show the base branch |
