@@ -25,7 +25,18 @@ docs/sdd/
 
 ## Templates
 
-Every document starts as a copy of a template from the skill's `assets/` folder and keeps all of its `##` headings. Empty sections say `None` (applies, nothing to list) or `N/A — <reason>` (does not apply). Each document records its template version in frontmatter, for example `template: spec@1.0.0`.
+Every document starts as a copy of a template from the skill's `assets/` folder and keeps its `##` headings in order. Sections marked `<!-- tiers: M, L -->` in a template are left out for smaller sizes, so `XS` and `S` work gets shorter documents; they can be added back with the same heading when needed. Empty sections say `None` (applies, nothing to list) or `N/A — <reason>` (does not apply). Each document records its template version in frontmatter, for example `template: spec@1.1.0`.
+
+### Sections left out for smaller sizes
+
+| Template | Left out |
+|---|---|
+| `spec` (S) | Key Entities, Success Metrics, Readiness, Clarifications |
+| `plan` (S) | Boundaries, Decisions, Data Model, Interfaces & Contracts, Error Handling, Rollout & Migration, Risks & Trade-offs, Complexity Justification |
+| `change` (XS, S) | Merge Plan, Other Spec Changes, and whichever of Added / Modified / Removed Requirements the change does not use |
+| `verify-report` (XS) | Must Not, Edge Case, Success Metrics, Constitution, Traceability, Human Verification, Accepted Deviations (S keeps all but Success Metrics, Human Verification, Accepted Deviations) |
+
+### Sections per template
 
 | Template | Key sections |
 |---|---|
@@ -34,7 +45,7 @@ Every document starts as a copy of a template from the skill's `assets/` folder 
 | `change` | Intent, Baseline, Behavior Analysis, Added / Modified / Removed Requirements, Other Spec Changes, Protected Behavior, Impact, Merge Plan, Merge Record |
 | `plan` | Technical Context, Spec Gaps, Constitution Check, Reuse / Existing Code, Architecture, Boundaries, Decisions, File Plan, Requirements Traceability, Test Strategy, Complexity Justification |
 | `review` | per round: Structural Pre-check, Premises, Lens Checklist, Findings, Dropped, Applied Changes; Decision Ledger; final `Gate:` line |
-| `tasks.json` | tasks with phase, kind, dependencies, requirements, files, verification, status |
+| `tasks.json` | tasks with phase, kind, requirements, files, verification, status, and (when needed) dependencies |
 | `verify-report` | Verdict, Deterministic Checks, Requirement / Must Not / Edge Case coverage, Traceability, Scope Drift, Human Verification, Gaps |
 
 ## IDs

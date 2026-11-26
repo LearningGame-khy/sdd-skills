@@ -1,0 +1,57 @@
+{
+  "template": "tasks@1.1.0",
+  "feature": "0003-already-done-feedback",
+  "source": {
+    "document": "change.md",
+    "bodySha256": "452bb87416456943286192c4eecbd3c68ed5ae1f0abb58896569daf4ff17d219"
+  },
+  "generated": "2026-11-26",
+  "updated": "2026-11-26",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Add repeated completion regression coverage",
+      "phase": "core",
+      "kind": "test",
+      "boundary": "command-line",
+      "requirements": [
+        "REQ-007"
+      ],
+      "files": [
+        "tests/test_cli.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "PYTHONPATH=src python3 -m unittest discover -s tests -p test_cli.py",
+        "doneWhen": "The new test confirms the already-done message, success exit status, byte-for-byte file preservation, and the existing unfinished-item completion regression passes."
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T002",
+      "title": "Report repeated completion without saving",
+      "phase": "core",
+      "kind": "code",
+      "boundary": "command-line",
+      "requirements": [
+        "REQ-007"
+      ],
+      "files": [
+        "src/todo/cli.py",
+        "src/todo/store.py"
+      ],
+      "dependsOn": [
+        "T001"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "PYTHONPATH=src python3 -m unittest discover -s tests -p test_cli.py",
+        "doneWhen": "The repeated completion test passes with the specified stdout and exit code while stored bytes remain unchanged, and the unfinished-item test still passes."
+      },
+      "status": "done",
+      "origin": "change"
+    }
+  ],
+  "baseCommit": "b1f487d3d5de248e873e7b98db54edc4df4e480f"
+}

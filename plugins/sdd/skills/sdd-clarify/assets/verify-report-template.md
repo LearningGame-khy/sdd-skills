@@ -1,5 +1,5 @@
 ---
-template: verify-report@1.0.0
+template: verify-report@1.1.0
 feature: {{NNNN-summary}}
 verdict: {{passed|gaps-found|needs-human}}
 run_at: {{YYYY-MM-DD HH:MM}}
@@ -48,12 +48,14 @@ Keep this line and the frontmatter verdict identical. -->
 |---|---|---|---|---|---|
 | REQ-001 | {{SHORT}} | {{T-IDS}} | {{METHOD}} | {{EVIDENCE}} | {{RESULT}} |
 
+<!-- tiers: S, M, L -->
 ## Must Not Checks
 
 | MN-ID | Statement (short) | Check | Evidence | Result |
 |---|---|---|---|---|
 | MN-01 | {{SHORT}} | {{CHECK}} | {{EVIDENCE}} | {{RESULT}} |
 
+<!-- tiers: S, M, L -->
 ## Edge Case Coverage
 
 <!-- guide: Covered cases need evidence. Unresolved cases are NEEDS-HUMAN. -->
@@ -62,18 +64,21 @@ Keep this line and the frontmatter verdict identical. -->
 |---|---|---|---|
 | EC-01 | {{covered|unresolved}} | {{EVIDENCE}} | {{RESULT}} |
 
+<!-- tiers: M, L -->
 ## Success Metrics
 
 | SC-ID | Target | Evidence | Result |
 |---|---|---|---|
 | SC-01 | {{TARGET}} | {{EVIDENCE_OR_PLANNED_DATE}} | {{RESULT}} |
 
+<!-- tiers: S, M, L -->
 ## Constitution Compliance
 
 | Principle | Check | Evidence | Result |
 |---|---|---|---|
 | {{P-ID}} | {{CHECK}} | {{EVIDENCE}} | {{RESULT}} |
 
+<!-- tiers: S, M, L -->
 ## Traceability
 
 <!-- guide: Missing links between documents and code. Write None on a line with nothing missing. -->
@@ -91,12 +96,14 @@ Keep this line and the frontmatter verdict identical. -->
 - **Unrelated changes in the range (not gaps):** {{PATHS_AND_REASON_OR_None}}
 - **Behavior built that the spec puts out of scope:** {{ITEMS_OR_None}}
 
+<!-- tiers: M, L -->
 ## Human Verification Needed
 
 <!-- guide: Numbered steps a person can follow, with the expected result. Write None if empty. -->
 
 1. {{WHAT_TO_CHECK}} — expected: {{EXPECTED}} — why not automated: {{REASON}}
 
+<!-- tiers: M, L -->
 ## Human Verification Results
 
 <!-- guide: Filled when the user reports back. When every step has a PASS result, update the matching rows above, the verdict (here and in frontmatter), mark related checkpoint tasks done, and set the spec/change status to verified. Write None until results arrive. -->
@@ -105,6 +112,7 @@ Keep this line and the frontmatter verdict identical. -->
 |---|---|---|---|---|
 | {{N}} | {{USER}} | {{YYYY-MM-DD}} | {{PASS|FAIL}} | {{NOTE}} |
 
+<!-- tiers: M, L -->
 ## Accepted Deviations
 
 <!-- guide: Only deviations the user explicitly accepted. Write None if empty. -->

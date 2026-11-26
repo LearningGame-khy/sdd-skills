@@ -27,7 +27,7 @@ This skill does one step of the workflow. When it is done, report and name the n
 3. **Create the folder.**
    - Get the number: `sh scripts/next-number.sh docs/sdd`.
    - Choose a 2-to-5-word kebab-case summary. Create `docs/sdd/NNNN-<summary>/`.
-   - Copy `assets/spec-template.md` to `spec.md` in that folder.
+   - Copy `assets/spec-template.md` to `spec.md` in that folder. For size `S`, delete the sections marked `<!-- tiers: M, L -->` (conventions §2).
 4. **Fill the spec,** section by section, following each guide comment, then delete the guide comments.
    - Scenarios first (`US-1`, `US-2`, ...), highest priority first.
    - One `REQ-NNN` block per verifiable behavior. Statement in EARS (conventions §4), `Serves` pointing at scenarios, `Verification` as `automated test`, `manual check`, or `metric after release`, and at least one Given/When/Then scenario.

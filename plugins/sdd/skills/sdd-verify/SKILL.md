@@ -22,7 +22,7 @@ This skill does one step of the workflow. When it is done, report and name the n
 
 ## Verify run
 
-1. **Create or refresh** `verify-report.md` from `assets/verify-report-template.md`. When a report already exists, carry over its Human Verification Results and Accepted Deviations; ask for a human check again only if the code it covers changed since. Re-check each earlier gap: mark its task `done` if the gap is fixed, or `skipped` with the note `gap withdrawn on re-verify: <reason>` if it no longer applies, and keep the old gap row with that outcome in Follow-up. Fill Scope with body hashes (`sh scripts/hash.sh <file>`), the task count, and the code range (`baseCommit..HEAD` from `tasks.json`, or `N/A — not a git repository`).
+1. **Create or refresh** `verify-report.md` from `assets/verify-report-template.md`, leaving out the sections whose `<!-- tiers: ... -->` marker does not include this work's size; add Human Verification sections whenever a row is `NEEDS-HUMAN`. When a report already exists, carry over its Human Verification Results and Accepted Deviations; ask for a human check again only if the code it covers changed since. Re-check each earlier gap: mark its task `done` if the gap is fixed, or `skipped` with the note `gap withdrawn on re-verify: <reason>` if it no longer applies, and keep the old gap row with that outcome in Follow-up. Fill Scope with body hashes (`sh scripts/hash.sh <file>`), the task count, and the code range (`baseCommit..HEAD` from `tasks.json`, or `N/A — not a git repository`).
 2. **Deterministic checks first.** Run and record (command, exit code, result):
    - `sh scripts/validate.sh docs/sdd/NNNN-<summary>`;
    - the project's test, lint, and type-check commands (constitution Project Context);

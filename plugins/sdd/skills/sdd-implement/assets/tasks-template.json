@@ -1,5 +1,5 @@
 {
-  "template": "tasks@1.0.0",
+  "template": "tasks@1.1.0",
   "feature": "{{NNNN-summary}}",
   "source": {
     "document": "{{spec.md|change.md}}",
@@ -13,8 +13,6 @@
       "title": "{{IMPERATIVE_TITLE}}",
       "phase": "{{setup|foundation|core|integration|polish}}",
       "kind": "{{code|test|migration|docs|checkpoint}}",
-      "dependsOn": [],
-      "parallel": false,
       "boundary": "{{COMPONENT}}",
       "requirements": ["{{REQ-NNN}}"],
       "files": ["{{PATH}}"],

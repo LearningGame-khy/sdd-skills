@@ -18,9 +18,9 @@ Each skill is a folder with `SKILL.md` plus `assets/` (templates), `references/`
 
 | Size | Typical work | Flow |
 |---|---|---|
-| `XS` | Bug fix or small tweak, one module, no interface or stored-data change | change → tasks → implement → verify |
-| `S` | Small new feature, additive data changes only | specify → plan → tasks → implement → verify |
-| `M` | Normal feature, or a change to interfaces or stored data | S + clarify (if needed) + review of spec and plan + understanding check |
+| `XS` | Bug fix or small tweak in one module; messages and output of the fix may change, no new options, no data migration | change → tasks → implement → verify |
+| `S` | Small new feature or change that only adds (new commands, options, fields) and keeps existing use working | specify → plan → tasks → implement → verify |
+| `M` | Normal feature, multi-module work, or a change that breaks existing use or migrates stored data | S + clarify (if needed) + review of spec and plan + understanding check |
 | `L` | Multi-module, multi-week, or security, money, or personal data | M with larger review lens sets |
 
 ## Review lenses

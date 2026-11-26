@@ -30,4 +30,4 @@ The full rules every skill follows are in `references/conventions.md` inside eac
 ## Examples
 
 - [bm](examples/bm/) — a complete run on a small Python CLI: one size-M feature with reviews, plan, tasks, and verification, then a size-XS change merged back into the spec
-- [todo](examples/todo/) — the same workflow run with OpenAI Codex: a size-M feature, a size-M change merged back into the spec, and a size-XS change left at draft
+- [todo](examples/todo/) — the same workflow run with OpenAI Codex: a size-M feature, a size-M change merged back into the spec, and a short size-XS change

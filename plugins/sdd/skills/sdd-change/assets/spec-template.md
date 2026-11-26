@@ -1,5 +1,5 @@
 ---
-template: spec@1.0.0
+template: spec@1.1.0
 feature: {{NNNN-summary}}
 size: {{XS|S|M|L}}
 size_reason: {{ONE_LINE}}
@@ -68,6 +68,7 @@ updated: {{YYYY-MM-DD}}
 
 - **Dismissed categories:** {{CATEGORY — REASON; ...}}
 
+<!-- tiers: M, L -->
 ## Key Entities
 
 <!-- guide: Domain concepts this feature works with and how they relate. No field types or storage details (those go in plan.md). -->
@@ -76,6 +77,7 @@ updated: {{YYYY-MM-DD}}
 |---|---|---|
 | {{ENTITY}} | {{MEANING}} | {{RELATIONSHIPS}} |
 
+<!-- tiers: M, L -->
 ## Success Metrics
 
 <!-- guide: Measurable, technology-neutral outcomes, with a threshold and when they are checked. Write N/A with a reason for internal tools with no meaningful metric. -->
@@ -100,6 +102,7 @@ updated: {{YYYY-MM-DD}}
 
 - [ASSUMED] {{ASSUMPTION}}
 
+<!-- tiers: M, L -->
 ## Readiness
 
 <!-- guide: Rate each dimension Clear, Partial, or Missing, and name the gap. Tiers M and L need every row Clear before planning. -->
@@ -111,6 +114,7 @@ updated: {{YYYY-MM-DD}}
 | Constraints | {{RATING}} | {{GAP_OR_-}} |
 | Acceptance | {{RATING}} | {{GAP_OR_-}} |
 
+<!-- tiers: M, L -->
 ## Clarifications
 
 <!-- guide: Only sdd-clarify writes here (review decisions stay in the review file). Write None until the first session. -->

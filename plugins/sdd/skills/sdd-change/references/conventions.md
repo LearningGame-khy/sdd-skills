@@ -33,6 +33,7 @@ docs/sdd/
 
 - Every artifact starts as a copy of its template in this skill's `assets/` folder. Never write an artifact from memory.
 - **Level-2 headings (`##`) are fixed.** Keep every one, in the template's order, with the same text. Do not add, remove, rename, or reorder them. Extra detail goes inside an existing section.
+- **Sections for larger sizes** are marked `<!-- tiers: M, L -->` (or similar) on the line above their heading. Leave such a section out entirely when the document's size is not listed: no heading, no `N/A`. If one becomes relevant later (for example, a manual check in a size `S` feature needs Human Verification sections), add it with the exact template heading, in template order. Unmarked sections are required for every size. Delete the marker lines together with the guide comments.
 - **Repeatable blocks** are marked `<!-- repeat: ... -->` in the template. Repeat the block below the marker once per item (requirements, scenarios, clarification sessions, review rounds). When there are no items, delete the example block and write `None` under the `##` heading.
 - **Empty sections** use exactly one of two forms, written as the only content under the heading (delete the example table too):
   - `None` — the section applies, but has no items.
@@ -92,13 +93,14 @@ Write every requirement as one EARS sentence. Use the product or component name 
 
 Record the tier and a one-line reason in the `size` and `size_reason` frontmatter keys of `spec.md` or `change.md`. Ask the user when the tier is unclear; when still unsure, pick the larger tier.
 
-| Tier | Typical work | Stored data or interface change | Flow |
+| Tier | Typical work | Interfaces and stored data | Flow |
 |---|---|---|---|
-| `XS` | Bug fix or small tweak to an existing feature in one module | No | `sdd-change` → `sdd-tasks` → `sdd-implement` → `sdd-verify` |
-| `S` | Small new feature, or a contained change | Additive only | Feature: `sdd-specify` → `sdd-plan` → `sdd-tasks` → `sdd-implement` → `sdd-verify`. Change: same as `XS`. |
-| `M` | New feature of normal size, or a change that alters interfaces or stored data | Yes | `S` flow + `sdd-clarify` (when markers remain) + `sdd-review` of each spec/plan/change + understanding check before implementation |
+| `XS` | Bug fix or small tweak to an existing feature in one module | No new commands or options and no data migration; changed messages, output text, or exit codes of a fix are fine | `sdd-change` → `sdd-tasks` → `sdd-implement` → `sdd-verify` |
+| `S` | Small new feature, or a contained change | May add commands, options, or fields that keep existing use working (backward compatible); no data migration | Feature: `sdd-specify` → `sdd-plan` → `sdd-tasks` → `sdd-implement` → `sdd-verify`. Change: same as `XS`. |
+| `M` | New feature of normal size, or a change that spans several modules | Changes or removes existing interfaces (existing use breaks), or migrates stored data | `S` flow + `sdd-clarify` (when markers remain) + `sdd-review` of each spec/plan/change + understanding check before implementation |
 | `L` | Multi-module or multi-week work, or anything affecting security, money, or personal data | Yes | `M` flow with the larger lens sets |
 
+- Smaller sizes also write shorter documents: sections marked for larger sizes are left out (§2).
 - Trivial edits (typo, comment, config value with no behavior change) do not need SDD artifacts.
 - **Lens sets** for `sdd-review`:
 

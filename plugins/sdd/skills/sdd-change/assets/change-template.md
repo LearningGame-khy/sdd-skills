@@ -1,5 +1,5 @@
 ---
-template: change@1.0.0
+template: change@1.1.0
 feature: {{NNNN-summary}}
 target: {{TARGET_NNNN-summary}}
 change_type: {{feature|bugfix|removal|refactor}}
@@ -36,6 +36,7 @@ updated: {{YYYY-MM-DD}}
 - **Expected:** {{REQ-ID_OR_EARS_SENTENCE}}
 - **Fault:** {{spec is wrong|code does not match spec}}
 
+<!-- tiers: M, L -->
 ## Added Requirements
 
 <!-- guide: New requirements, numbered after the target's highest REQ-ID. Same block format as spec.md. Write None if nothing is added. -->
@@ -51,6 +52,7 @@ updated: {{YYYY-MM-DD}}
 - **Scenarios:**
   - Given {{CONTEXT}}, when {{ACTION}}, then {{OUTCOME}}.
 
+<!-- tiers: M, L -->
 ## Modified Requirements
 
 <!-- guide: Existing requirements whose block changes (statement, scenarios, priority, or verification). Give the full new block (no partial edits), plus the previous statement and the reason. If only scenarios change, Previous is "unchanged" and Reason says which scenario was added or changed. Write None if nothing is modified. -->
@@ -68,6 +70,7 @@ updated: {{YYYY-MM-DD}}
 - **Scenarios:**
   - Given {{CONTEXT}}, when {{ACTION}}, then {{OUTCOME}}.
 
+<!-- tiers: M, L -->
 ## Removed Requirements
 
 <!-- guide: Write None if nothing is removed. Removed IDs are never reused. -->
@@ -76,6 +79,7 @@ updated: {{YYYY-MM-DD}}
 |---|---|---|
 | {{REQ-NNN}} | {{REASON}} | {{WHAT_USERS_OR_CODE_MUST_DO}} |
 
+<!-- tiers: M, L -->
 ## Other Spec Changes
 
 <!-- guide: Every other part of the target spec this change touches: Must Not rows, edge cases, key entities, scope, clarifications that become obsolete. Same columns as the target. Write None if there are none. -->
@@ -104,6 +108,7 @@ updated: {{YYYY-MM-DD}}
 |---|---|---|
 | {{PATH}} | {{create|modify|delete}} | {{COMPONENT}} |
 
+<!-- tiers: M, L -->
 ## Merge Plan
 
 <!-- guide: Filled by sdd-change just before merging. Apply in this order for every ID type: removed, then modified, then added. -->

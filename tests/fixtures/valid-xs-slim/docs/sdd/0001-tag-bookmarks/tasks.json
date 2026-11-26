@@ -1,0 +1,218 @@
+{
+  "template": "tasks@1.0.0",
+  "feature": "0001-tag-bookmarks",
+  "source": {
+    "document": "spec.md",
+    "bodySha256": "1e0d997f44271a482cfd80f9954394386ff493e3c4ebc06a1590bf95e2fb04da"
+  },
+  "generated": "2026-11-26",
+  "updated": "2026-11-26",
+  "understandingCheck": {
+    "date": "2026-11-26",
+    "result": "confirmed",
+    "note": "Summary shown (goal, REQ-001..011, MN-01..03, reuse of Store/list loop/run helper, files store.py cli.py test_cli.py README.md, waves T001|T002|T003|T004+T005+T006, out of scope items); user answered 1 (start implementing)."
+  },
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Create the tags table, tag index, normalize_tag helper, and Store.exists on open",
+      "phase": "foundation",
+      "kind": "migration",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": [
+        "REQ-008",
+        "MN-03"
+      ],
+      "files": [
+        "src/bm/store.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest discover -s tests",
+        "doneWhen": "Opening any database creates `tags` and `tags_tag` if missing; existing CliTest tests pass; `mypy src` is clean"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T002",
+      "title": "Add Store.add_tags, remove_tags, list(tag), and tag cleanup in remove",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": [
+        "T001"
+      ],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": [
+        "REQ-002",
+        "REQ-004",
+        "REQ-009",
+        "REQ-011",
+        "MN-01",
+        "EC-01",
+        "EC-05",
+        "EC-07",
+        "EC-08"
+      ],
+      "files": [
+        "src/bm/store.py"
+      ],
+      "verification": {
+        "method": "typecheck",
+        "ref": "mypy src",
+        "doneWhen": "All four methods exist, pass every tag through normalize_tag, write inside `with self.conn:`, and `mypy src` is clean"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T003",
+      "title": "Add tag and untag subcommands and list --tag to the CLI",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": [
+        "T002"
+      ],
+      "parallel": false,
+      "boundary": "cli",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-010",
+        "MN-02",
+        "EC-02",
+        "EC-03",
+        "EC-04",
+        "EC-06",
+        "EC-09"
+      ],
+      "files": [
+        "src/bm/cli.py"
+      ],
+      "verification": {
+        "method": "typecheck",
+        "ref": "mypy src",
+        "doneWhen": "`bm tag`, `bm untag`, and `bm list --tag` behave as in plan Interfaces & Contracts when run by hand; `mypy src` is clean"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T004",
+      "title": "Add TagTest covering every REQ, MN, and EC of the spec",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [
+        "T003"
+      ],
+      "parallel": true,
+      "boundary": "tests",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "MN-01",
+        "MN-02",
+        "MN-03",
+        "EC-01",
+        "EC-02",
+        "EC-03",
+        "EC-04",
+        "EC-05",
+        "EC-06",
+        "EC-07",
+        "EC-08",
+        "EC-09"
+      ],
+      "files": [
+        "tests/test_cli.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest discover -s tests",
+        "doneWhen": "Every test named in plan Requirements Traceability exists and the whole suite passes"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T005",
+      "title": "Document tag, untag, and list --tag in the README",
+      "phase": "polish",
+      "kind": "docs",
+      "dependsOn": [
+        "T003"
+      ],
+      "parallel": true,
+      "boundary": "cli",
+      "requirements": [],
+      "files": [
+        "README.md"
+      ],
+      "verification": {
+        "method": "review",
+        "ref": "README.md",
+        "doneWhen": "README Usage shows one example of each new command"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T006",
+      "title": "Time bm list --tag on 10,000 bookmarks and 1,000 tags",
+      "phase": "integration",
+      "kind": "checkpoint",
+      "dependsOn": [
+        "T003"
+      ],
+      "parallel": true,
+      "boundary": "store",
+      "requirements": [
+        "SC-01"
+      ],
+      "files": [],
+      "verification": {
+        "method": "manual",
+        "ref": "plan.md Requirements Traceability SC-01 timing run",
+        "doneWhen": "A human records the measured time (under 1 second) in verify-report.md Human Verification Results"
+      },
+      "status": "done"
+    },
+    {
+      "id": "T007",
+      "title": "Make bm untag ignore letter case and add a test for it",
+      "phase": "convergence",
+      "kind": "code",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": [
+        "REQ-011",
+        "EC-07"
+      ],
+      "files": [
+        "src/bm/store.py",
+        "tests/test_cli.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest discover -s tests",
+        "doneWhen": "A test runs `bm tag 1 work` then `bm untag 1 Work` and `bm list --tag work` is empty; the suite passes"
+      },
+      "status": "skipped",
+      "origin": "verify",
+      "gapType": "partial",
+      "sourceRef": "G-01",
+      "note": "User chose to fix G-01 as tracked bugfix change 0002-untag-ignore-case."
+    }
+  ]
+}

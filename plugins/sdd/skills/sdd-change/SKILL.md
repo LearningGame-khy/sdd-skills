@@ -18,8 +18,8 @@ This skill does one step of the workflow. When it is done, report and name the n
 ## Write a change
 
 1. **Find the target feature.** Search `docs/sdd/*/spec.md` for the feature the request changes and confirm it with the user. If no spec covers it, suggest `sdd-specify` instead. If the request touches several features, write one change per target.
-2. **Size tier** (conventions §6) with `size_reason`; ask when unclear. A change that alters interfaces or stored data is at least M.
-3. **Create the folder:** `sh scripts/next-number.sh docs/sdd`, a kebab-case summary, then copy `assets/change-template.md` to `change.md`.
+2. **Size tier** (conventions §6) with `size_reason`; ask when unclear. Only a change that breaks existing use of an interface or migrates stored data is at least M; new options and changed messages are not.
+3. **Create the folder:** `sh scripts/next-number.sh docs/sdd`, a kebab-case summary, then copy `assets/change-template.md` to `change.md`. For sizes `XS` and `S`, delete the sections marked `<!-- tiers: M, L -->` and keep only the Added, Modified, or Removed Requirements sections this change actually uses.
 4. **Baseline.** Record the target spec's body hash (`sh scripts/hash.sh <target>/spec.md`), its highest REQ, MN, and EC IDs, and the IDs this change involves.
 5. **Fill the change:**
    - Intent in one sentence (split the change if one sentence is not enough).
@@ -32,7 +32,7 @@ This skill does one step of the workflow. When it is done, report and name the n
 
 ## Merge a verified change
 
-1. **Preconditions** (fill the Merge Plan checklist): `verify-report.md` verdict is `passed`; the target spec's body hash still equals the Baseline (if not, another change was merged first: show the user what differs and re-check the change before continuing); no ID appears in two operations; every modified or removed ID exists in the target.
+1. **Preconditions** (fill the Merge Plan checklist for sizes `M` and `L`; for `XS` and `S`, check the same items and state the result in your report): `verify-report.md` verdict is `passed`; the target spec's body hash still equals the Baseline (if not, another change was merged first: show the user what differs and re-check the change before continuing); no ID appears in two operations; every modified or removed ID exists in the target.
 2. **Prepare the edit** of the target `spec.md`, in this order for every ID type: removed, then modified, then added.
    - Removed requirements: delete the block, but keep the ID out of reuse (it remains in Change History).
    - Modified: replace the whole block with the new one (without Previous and Reason). A scenario-only change keeps the statement and adds or replaces the scenarios.

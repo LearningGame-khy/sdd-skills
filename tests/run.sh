@@ -99,6 +99,24 @@ mutate "dependency cycle" "FAIL dependencies" \
 mutate "spec edited after the plan" "WARN source-hash" \
   "printf '\nExtra line.\n' >> $f1/spec.md"
 
+# --- size tiers: sections for larger sizes are optional below that size -------------
+mutate "size M spec without a tier M/L section (Readiness)" "FAIL headings" \
+  "python3 -IB -c \"import re;p='$f1/spec.md';t=open(p).read();open(p,'w').write(re.sub(r'\\n## Readiness\\n.*?(?=\\n## )','',t,flags=re.S))\""
+xs="$root/tests/fixtures/valid-xs-slim/docs/sdd"
+mut_xs() {
+  label=$1; pattern=$2; shift 2
+  m="$tmp/mutxs"; rm -rf "$m"; mkdir -p "$m/docs"; cp -R "$xs" "$m/docs/sdd"
+  (cd "$m/docs/sdd" && sh -c "$*")
+  if sh "$scripts/validate.sh" "$m/docs/sdd" 2>&1 | grep -q -- "$pattern"; then ok "detects: $label"; else bad "misses: $label"; fi
+}
+c2=0002-untag-ignore-case
+mut_xs "XS change with no requirement changes" "FAIL change-content" \
+  "python3 -IB -c \"import re;p='$c2/change.md';t=open(p).read();open(p,'w').write(re.sub(r'\\n## Modified Requirements\\n.*?(?=\\n## )','',t,flags=re.S))\""
+mut_xs "NEEDS-HUMAN without a Human Verification section" "FAIL human-check" \
+  "sed -i '0,/| PASS |\$/s//| NEEDS-HUMAN |/' $c2/verify-report.md"
+mut_xs "XS section placed out of template order" "FAIL headings" \
+  "python3 -IB -c \"p='$c2/change.md';t=open(p).read();i=t.index('\\n## Intent');j=t.index('\\n## Baseline');k=t.index('\\n## ',j+3);open(p,'w').write(t[:i]+t[j:k]+t[i:j]+t[k:])\""
+
 # --- validate.sh outside docs/sdd must not crash ---------------------------------
 o="$tmp/outside"
 rm -rf "$o"; mkdir -p "$o"

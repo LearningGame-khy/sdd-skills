@@ -43,5 +43,5 @@ After merging, the change's status is `merged`, and the feature index shows `cha
 ## Tips
 
 - One change targets one feature. Split a request that touches several features.
-- A change that alters interfaces or stored data is at least size `M`.
+- A change that breaks existing use of an interface or migrates stored data is at least size `M`. Adding an option or changing a message is not.
 - If verification of the change finds that another change was merged first (Baseline mismatch), re-check the change against the current spec before merging.

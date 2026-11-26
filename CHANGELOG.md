@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Shorter documents for small work. Template sections that only matter for larger work are marked `<!-- tiers: M, L -->` (or `S, M, L`) and are left out for smaller sizes; they can be added back with the same heading when needed. Templates `spec`, `plan`, `change`, `verify-report`, and `tasks` move to version 1.1.0. Documents written with 1.0.0 templates still validate.
+- `tasks.json`: `dependsOn` and `parallel` are optional; `validate.sh` computes the waves. Short arrays go on one line, and size XS work usually needs one to three tasks.
+- Size tiers judge interface changes by compatibility: new options or changed messages no longer push work to `M`; only breaking an existing interface or migrating stored data does.
+- Measured on the XS example: 319 lines down to 188 (-41%). For an S feature, spec, plan, and verify report shrink by about a quarter, and reviews are skipped as before.
+
+### Added
+
+- Validator checks: a change must change at least one requirement or spec item (unless it is a refactor), and a `NEEDS-HUMAN` result requires the Human Verification section.
+
 ## [0.2.0] - 2026-11-26
 
 ### Changed

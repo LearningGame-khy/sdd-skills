@@ -39,7 +39,7 @@ tests/run.sh
 The tests cover:
 
 - the helper scripts;
-- validation of every example under `docs/examples/` (must pass) and every `tests/fixtures/invalid-*` (must fail);
+- validation of every example under `docs/examples/` and every `tests/fixtures/valid-*` (must pass), and every `tests/fixtures/invalid-*` (must fail);
 - mutation tests that break the example on purpose and expect the validator to catch it;
 - relative links in `README.md` and `docs/`.
 

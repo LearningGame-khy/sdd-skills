@@ -27,7 +27,7 @@ The user may choose to continue anyway; record that choice in the plan's Risks &
 ## Steps
 
 1. **Read** `spec.md`, `docs/sdd/constitution.md`, and the parts of the codebase the feature touches. Search for existing modules, helpers, and patterns that do part of the job. Tag every codebase fact `[VERIFIED: path:line]` only if you read it now; otherwise `[ASSUMED]`.
-2. **Copy** `assets/plan-template.md` to `plan.md` and set `spec_body_sha256` from `sh scripts/hash.sh docs/sdd/NNNN-<summary>/spec.md`.
+2. **Copy** `assets/plan-template.md` to `plan.md` (for size `S`, delete the sections marked `<!-- tiers: M, L -->`; add one back only if this feature needs it) and set `spec_body_sha256` from `sh scripts/hash.sh docs/sdd/NNNN-<summary>/spec.md`.
 3. **Constitution Check (before designing).** Go through every principle and note which ones constrain this feature.
 4. **Reuse first.** Fill Reuse / Existing Code before Architecture. Reusing existing code is the default; not reusing something that fits needs a reason.
 5. **Spec gaps.** Whenever the design needs behavior the spec does not define, add a row to Spec Gaps instead of deciding it in the plan. Before finishing, resolve each gap in the spec with the user (sdd-clarify, or an approved spec edit followed by re-hashing), and fill the Resolved column.

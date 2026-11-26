@@ -1,5 +1,5 @@
 ---
-template: plan@1.0.0
+template: plan@1.1.0
 feature: {{NNNN-summary}}
 spec_body_sha256: {{HASH_OR_unknown}}
 created: {{YYYY-MM-DD}}
@@ -55,6 +55,7 @@ updated: {{YYYY-MM-DD}}
 <!-- guide: Components, responsibilities, and data flow. A diagram (Mermaid or ASCII) is welcome. Each piece of state has one owner. -->
 {{ARCHITECTURE}}
 
+<!-- tiers: M, L -->
 ## Boundaries
 
 | Item | Value |
@@ -64,6 +65,7 @@ updated: {{YYYY-MM-DD}}
 | Allowed dependencies | {{DEPENDENCIES}} |
 | Re-plan when | {{CONDITIONS_THAT_INVALIDATE_THIS_PLAN}} |
 
+<!-- tiers: M, L -->
 ## Decisions
 
 <!-- guide: Each significant choice, with the alternatives considered and why they lost. -->
@@ -72,11 +74,13 @@ updated: {{YYYY-MM-DD}}
 |---|---|---|
 | {{DECISION}} | {{REASON}} | {{ALTERNATIVES}} |
 
+<!-- tiers: M, L -->
 ## Data Model
 
 <!-- guide: Entities, fields, constraints, and state transitions. If long, move to data-model.md and link it here. Write "N/A — <reason>" if no data changes. -->
 {{DATA_MODEL}}
 
+<!-- tiers: M, L -->
 ## Interfaces & Contracts
 
 <!-- guide: APIs, events, CLI commands, or UI entry points, precise enough that two people would build compatible sides. If long, move to contracts/ and link it here. -->
@@ -98,6 +102,7 @@ updated: {{YYYY-MM-DD}}
 |---|---|---|---|
 | REQ-001 | {{COMPONENT}} | {{test|lint|typecheck|manual|review|metric}} | {{TEST_FILE_OR_COMMAND}} |
 
+<!-- tiers: M, L -->
 ## Error Handling & Failure Modes
 
 | Failure | Detection | User-visible result | Recovery |
@@ -109,17 +114,20 @@ updated: {{YYYY-MM-DD}}
 <!-- guide: What each test level covers, what existing tests guard against regressions, and any test data or environment needed. -->
 {{TEST_STRATEGY}}
 
+<!-- tiers: M, L -->
 ## Rollout & Migration
 
 <!-- guide: Needed when stored data or public interfaces change. Steps to deploy, migrate, and roll back. Otherwise "N/A — <reason>". -->
 {{ROLLOUT}}
 
+<!-- tiers: M, L -->
 ## Risks & Trade-offs
 
 | Risk | Impact | Mitigation |
 |---|---|---|
 | {{RISK}} | {{IMPACT}} | {{MITIGATION}} |
 
+<!-- tiers: M, L -->
 ## Complexity Justification
 
 <!-- guide: Only for Constitution Check FAIL rows or unusual complexity. Otherwise write None. -->

@@ -124,18 +124,24 @@ class Template:
     def __init__(self, path):
         text = read(path)
         self.meta, body = split_frontmatter(text)
-        self.headings = []  # (regex, repeatable)
+        self.headings = []  # (regex, repeatable, tiers or None = required for every size)
         lines = body.split("\n")
         last_marker = False
+        tiers = None
         for line in lines:
             stripped = line.strip()
             if stripped.startswith("<!-- repeat:"):
                 last_marker = True
                 continue
+            m = re.match(r"^<!-- tiers:\s*([A-Z, ]+?)\s*-->$", stripped)
+            if m:
+                tiers = {t.strip() for t in m.group(1).split(",") if t.strip()}
+                continue
             if line.startswith("## "):
-                self.headings.append((self._pattern(line[3:].strip()), last_marker))
+                self.headings.append((self._pattern(line[3:].strip()), last_marker, tiers))
             if stripped:
                 last_marker = False
+                tiers = None
 
     @staticmethod
     def _pattern(heading):
@@ -158,6 +164,20 @@ def load_templates(assets):
 
 
 # ---------------------------------------------------------------- generic checks
+
+def doc_size(path, meta):
+    """Size tier of a document: its own `size`, or that of the spec/change in the same folder."""
+    if meta and meta.get("size") in ("XS", "S", "M", "L"):
+        return meta["size"]
+    folder = os.path.dirname(os.path.abspath(path))
+    for name in ("spec.md", "change.md"):
+        p = os.path.join(folder, name)
+        if os.path.isfile(p) and p != os.path.abspath(path):
+            other, _ = split_frontmatter(read(p))
+            if other and other.get("size") in ("XS", "S", "M", "L"):
+                return other["size"]
+    return None
+
 
 def check_markdown(path, kind, templates):
     text = read(path)
@@ -186,13 +206,16 @@ def check_markdown(path, kind, templates):
             add("FAIL", "frontmatter", path, f"missing frontmatter key '{key}'")
 
     doc_heads = [h for h, _ in h2_sections(body)]
+    size = doc_size(path, meta)
     i = 0
     ok = True
-    for pattern, repeatable in tpl.headings:
+    for pattern, repeatable, tiers in tpl.headings:
         if i < len(doc_heads) and pattern.match(doc_heads[i]):
             i += 1
             while repeatable and i < len(doc_heads) and pattern.match(doc_heads[i]):
                 i += 1
+        elif tiers and size and size not in tiers:
+            continue  # section only required for larger sizes; leaving it out is allowed
         else:
             ok = False
             found = doc_heads[i] if i < len(doc_heads) else "end of file"
@@ -356,6 +379,11 @@ def check_change(path, meta, body, docs_root):
         if m and m.group(1) != "unknown" and meta.get("status") != "merged":
             if m.group(1) != body_hash(target_spec):
                 add("WARN", "baseline", path, "target spec changed since this change was written (Baseline hash differs)")
+    heads = [h for h, _ in h2_sections(body)]
+    content = [h for h in ("Added Requirements", "Modified Requirements", "Removed Requirements", "Other Spec Changes")
+               if h in heads and not re.match(r"^\s*(None|N/A)\b", strip_comments(section(body, h)).strip())]
+    if not content and meta.get("change_type") != "refactor":
+        add("FAIL", "change-content", path, "a change must add, modify, or remove at least one requirement or other spec item (or be a refactor)")
     if meta.get("change_type") not in ("feature", "bugfix", "removal", "refactor"):
         add("FAIL", "frontmatter", path, f"invalid change_type {meta.get('change_type')!r}")
     if meta.get("size") not in ("XS", "S", "M", "L"):
@@ -431,6 +459,8 @@ def check_verify(path, meta, body):
             if res not in allowed:
                 add("FAIL", "results", path, f"{name}: invalid result {res!r} for {row[0]}")
             results.append((name, row[0], res))
+    if any(r == "NEEDS-HUMAN" for _, _, r in results) and "Human Verification Needed" not in [h for h, _ in h2_sections(body)]:
+        add("FAIL", "human-check", path, "NEEDS-HUMAN results require the Human Verification Needed section (add it with the template heading)")
     has_fail = any(r == "FAIL" for _, _, r in results)
     blocking_notrun = any(r == "NOT-RUN" and n in ("Requirement Coverage", "Must Not Checks", "Deterministic Checks")
                           for n, _, r in results)
@@ -524,7 +554,7 @@ def check_tasks(path, folder, docs_root, assets):
         my_files = set(t.get("files", []))
         clash = any(my_files & set(o.get("files", [])) for o in same)
         expected = bool(same) and not clash
-        if t.get("parallel") is not expected:
+        if "parallel" in t and t.get("parallel") is not expected:
             add("WARN", "parallel", path, f"{tid}: parallel should be {str(expected).lower()} (wave {wave.get(tid)})")
 
     # requirement references and coverage

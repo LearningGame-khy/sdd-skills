@@ -1,0 +1,62 @@
+{
+  "template": "tasks@1.0.0",
+  "feature": "0002-untag-ignore-case",
+  "source": {
+    "document": "change.md",
+    "bodySha256": "be97b9b4bb1251b1654bcf7ca67932d8a1511fd95d8f55d8dd27f7859f9347bc"
+  },
+  "generated": "2026-11-26",
+  "updated": "2026-11-26",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Add test_untag_ignores_case reproducing G-01",
+      "phase": "core",
+      "kind": "test",
+      "boundary": "tests",
+      "requirements": ["REQ-011", "EC-07"],
+      "files": ["tests/test_cli.py"],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_ignores_case",
+        "doneWhen": "The new test exists and fails because bookmark 1 is still listed under tag work"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T002",
+      "title": "Normalize tags in Store.remove_tags",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T001"],
+      "boundary": "store",
+      "requirements": ["REQ-011", "EC-07"],
+      "files": ["src/bm/store.py"],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_ignores_case",
+        "doneWhen": "test_untag_ignores_case passes and mypy src is clean"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T003",
+      "title": "Run the existing untag regression tests (protected behavior)",
+      "phase": "core",
+      "kind": "test",
+      "boundary": "tests",
+      "requirements": ["MN-01", "REQ-004"],
+      "files": [],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest",
+        "doneWhen": "The existing untag tests for selective removal, missing tags, and other bookmarks still pass"
+      },
+      "status": "done",
+      "origin": "change",
+      "dependsOn": ["T002"]
+    }
+  ]
+}

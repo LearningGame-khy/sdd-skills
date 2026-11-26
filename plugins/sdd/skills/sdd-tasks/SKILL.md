@@ -26,16 +26,16 @@ This skill does one step of the workflow. When it is done, report and name the n
 1. **Read** the source (`spec.md` + `plan.md`, or `change.md` + the target spec) and `docs/sdd/constitution.md`.
 2. **Copy** `assets/tasks-template.json` to `tasks.json`. Set `source.document` (`spec.md` or `change.md`); the hash is recorded in step 4.
 3. **Write tasks** in this order of phases: `setup` → `foundation` (work every requirement needs) → `core` (requirement work) → `integration` → `polish`.
-   - One task = one coherent, reviewable step that ends in an observable state; prefer tasks a reviewer could check in a few minutes.
+   - One task = one coherent, reviewable step that ends in an observable state; prefer tasks a reviewer could check in a few minutes. Size `XS` work usually needs one to three tasks (for example: regression test, fix, docs).
    - `requirements`: the REQ/MN/EC/SC IDs the task serves (IDs only). Required for `core` and `integration`. Every REQ in the source must be served by at least one task. For a change, cover every added and modified REQ, and add regression work for the Protected Behavior rows: one task may cover several rows, and a row already guarded by an existing test only needs that test as the task's `verification.ref`. Fill each row's Task column in `change.md`. Set `"origin": "change"` on tasks in a change folder.
    - `files`: paths from the plan's File Plan (or the change's Impact table) only. `boundary`: the component name from the same table.
    - `kind: test` tasks come before or with the code they test when the project practices test-first; make the code task depend on the test task.
    - `verification`: method, the test file or command, and `doneWhen` — what is observably true when the task is finished, and that the method can actually confirm. A code task checked only by `typecheck` cannot claim behavior; pair it with a test task.
    - Deferred review decisions in the source's Open Questions (or the plan's Risks) either get a task or stay listed; mention them in the report.
    - Requirements verified by `manual check` get a `kind: checkpoint` task with `verification.method: manual`; it is completed by `sdd-verify` when the human result is recorded.
-   - `dependsOn`: only real prerequisites. Then compute `parallel` as defined in the schema (waves and shared files).
-   - `optional: true` only for supporting work that can be deferred without failing verification. Omit fields that keep their defaults (`optional`, `origin`, `note`) unless needed.
-4. **Hash and validate.** Now that the source is final for this step, set `source.bodySha256` from `sh scripts/hash.sh <source>`. Run `sh scripts/validate.sh docs/sdd/NNNN-<summary>`. Fix every FAIL (schema, unknown IDs, uncovered requirements, cycles) and every `parallel` WARN.
+   - `dependsOn`: only real prerequisites; omit the field when there are none. Omit `parallel`: `validate.sh` computes the waves, and you report them.
+   - `optional: true` only for supporting work that can be deferred without failing verification. Omit fields that keep their defaults (`optional`, `origin`, `note`) unless needed, and write short arrays on one line (`"files": ["src/a.py"]`).
+4. **Hash and validate.** Now that the source is final for this step, set `source.bodySha256` from `sh scripts/hash.sh <source>`. Run `sh scripts/validate.sh docs/sdd/NNNN-<summary>`. Fix every FAIL (schema, unknown IDs, uncovered requirements, cycles) and any `parallel` WARN (only possible if you wrote `parallel`).
 5. **Status.** Set the spec or change `status: tasked`; update the `docs/sdd/README.md` row.
 6. **Report.** Number of tasks per phase, the waves that can run in parallel, checkpoints that need a human, and the next step: `sdd-implement`.
 
