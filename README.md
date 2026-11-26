@@ -78,7 +78,7 @@ For team, organization, offline installs, and updates, see [Install](docs/how-to
 **Explanation**
 - [Design principles](docs/explanation/design.md)
 
-**Example** — a complete run on a small CLI: [docs/examples/bm](docs/examples/bm/)
+**Examples** — complete runs on small CLIs: [bm](docs/examples/bm/) (Claude Code) · [todo](docs/examples/todo/) (Codex)
 
 Full index: [docs/README.md](docs/README.md) · Release notes: [CHANGELOG.md](CHANGELOG.md)
 

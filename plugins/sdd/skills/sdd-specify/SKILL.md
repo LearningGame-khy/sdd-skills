@@ -13,6 +13,8 @@ Turn a feature request into `docs/sdd/NNNN-<summary>/spec.md`.
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 ## Before you start
 
 - If `docs/sdd/constitution.md` is missing, tell the user and suggest running `sdd-init` first. Continue only if they want to.

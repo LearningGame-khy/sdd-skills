@@ -13,6 +13,8 @@ Multi-lens review of one SDD document, in at most 3 rounds.
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 ## Setup
 
 1. **Target.** The user names `spec`, `plan`, or `change` and a folder; otherwise choose the document that the folder's status points to (`draft`/`clarified` → spec or change, `planned` → plan) and confirm. The review file is `spec-review.md`, `plan-review.md`, or `change-review.md` in the same folder.

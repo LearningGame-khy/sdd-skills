@@ -85,9 +85,10 @@ Keep this line and the frontmatter verdict identical. -->
 
 ## Scope Drift
 
-<!-- guide: Compare changed files with plan.md File Plan (features) or the change.md Impact table (changes). -->
+<!-- guide: Compare changed files with plan.md File Plan (features) or the change.md Impact table (changes). Files under docs/sdd/ (the SDD documents themselves) never count as drift. -->
 
 - **Files changed outside the planned list:** {{PATHS_OR_None}}
+- **Unrelated changes in the range (not gaps):** {{PATHS_AND_REASON_OR_None}}
 - **Behavior built that the spec puts out of scope:** {{ITEMS_OR_None}}
 
 ## Human Verification Needed

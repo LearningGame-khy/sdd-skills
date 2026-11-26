@@ -13,6 +13,8 @@ Reduce ambiguity in `docs/sdd/NNNN-<summary>/spec.md` (or `change.md`) before pl
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 ## Choose the target
 
 Use the folder the user names. Otherwise pick the most recent folder whose spec or change has status `draft`; confirm it with the user only when more than one folder qualifies.

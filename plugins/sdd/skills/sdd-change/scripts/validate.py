@@ -392,7 +392,15 @@ def check_review(path, meta, body):
     target = os.path.join(os.path.dirname(path), meta.get("target", ""))
     m = re.search(r"Final target body SHA-256:\*{0,2}\s*([a-f0-9]{64}|unknown)", body)
     if m and m.group(1) != "unknown" and os.path.isfile(target) and m.group(1) != body_hash(target):
-        add("WARN", "source-hash", path, f"{meta.get('target')} changed after this review finished")
+        # A review is a point-in-time record. Changes merged later were reviewed in their own
+        # change folder, so a spec with Change History rows is expected to differ.
+        spec = os.path.join(os.path.dirname(path), "spec.md")
+        merged = False
+        if os.path.isfile(spec):
+            _, sbody = split_frontmatter(read(spec))
+            merged = any(r and re.search(r"\b\d{4}-[a-z0-9]", r[0]) for r in table_rows(section(sbody or "", "Change History")))
+        if not merged:
+            add("WARN", "source-hash", path, f"{meta.get('target')} changed after this review finished")
     lines = [l for l in body.rstrip().split("\n") if l.strip()]
     if not lines or not GATE_RE.match(lines[-1].strip()):
         add("FAIL", "gate-line", path, "last line must be 'Gate: PASS' or 'Gate: BLOCKED (<n> open)'")
@@ -509,9 +517,10 @@ def check_tasks(path, folder, docs_root, assets):
     except ValueError as exc:
         add("FAIL", "dependencies", path, f"dependency cycle involving {exc}")
         return
-    for t in tasks:
+    active = [t for t in tasks if t.get("status") != "skipped"]  # skipped tasks are history, not work
+    for t in active:
         tid = t.get("id")
-        same = [o for o in tasks if o is not t and wave.get(o.get("id")) == wave.get(tid)]
+        same = [o for o in active if o is not t and wave.get(o.get("id")) == wave.get(tid)]
         my_files = set(t.get("files", []))
         clash = any(my_files & set(o.get("files", [])) for o in same)
         expected = bool(same) and not clash
@@ -545,6 +554,8 @@ def check_tasks(path, folder, docs_root, assets):
             covered.add(r)
             if r not in defined:
                 add("FAIL", "requirements", path, f"{t.get('id')}: unknown ID {r}")
+        if t.get("status") == "skipped":
+            continue
         for f in t.get("files", []):
             if planned_files and f not in planned_files:
                 add("WARN", "scope", path, f"{t.get('id')}: file {f} is not in the planned file list")

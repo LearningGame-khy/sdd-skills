@@ -10,8 +10,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - The complete `bm` run moved from `tests/fixtures/` to `docs/examples/bm/` and is now the reference example for the tests.
 - Release archives include `docs/`, so the README links work offline.
 
+- Every skill now does one step and stops: it names the next step but never starts another sdd-* skill unless the user asks. Pre-approved answers to questions are not a request to continue (found when Codex ran a whole change flow in one request).
+- New example `docs/examples/todo`, produced with OpenAI Codex, and Codex notes in the install guide (read-only `.git` in the default sandbox).
+
 ### Fixed
 
+- `sdd-verify` no longer reports the SDD documents themselves (`docs/sdd/`) or files from unrelated commits in the range as scope drift; unrelated changes are listed separately.
+- Re-running `sdd-verify` closes earlier gaps: their tasks become `done` or `skipped` with the reason.
+- The validator no longer warns that a review is stale after a change was merged into the reviewed spec, and ignores `skipped` tasks when checking parallelism and file scope.
 - Release archives are now byte-identical across machines: file modes are fixed (644, or 755 for `.sh`) instead of following the local umask. Shell scripts also keep their executable bit when unzipped with tools that honor it.
 
 ## [0.1.0] - 2026-11-26

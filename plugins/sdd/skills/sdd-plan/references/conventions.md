@@ -163,6 +163,7 @@ Documents point at the exact version of the document they were built from (plan 
 
 ## 12. Asking the user
 
+- **One step per request.** Each skill finishes its own step, reports the next step, and stops. It never runs the next skill on its own, even when the user pre-approved answers to the questions inside a step; approving answers is not a request to continue the workflow.
 - Ask one question at a time. Offer numbered options with the recommended option first and marked `(recommended)`.
 - If the agent has no question tool, print the numbered options as text and stop until the user answers.
 - Never treat a recommendation as approval. Record the user's actual answer.

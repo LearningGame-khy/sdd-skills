@@ -13,6 +13,8 @@ Design HOW to build a specified feature, in `docs/sdd/NNNN-<summary>/plan.md`.
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 Changes (`change.md` folders) have no plan; their design notes live in `change.md` Impact. Use `sdd-tasks` next for those.
 
 ## Check readiness

@@ -1,0 +1,72 @@
+{
+  "template": "tasks@1.0.0",
+  "feature": "0002-overdue-date-override",
+  "source": {
+    "document": "change.md",
+    "bodySha256": "0734504b94f500470b3eae22b243f6a88ad83fa27240ed90925a727d00880dde"
+  },
+  "generated": "2026-11-26",
+  "updated": "2026-11-26",
+  "baseCommit": "84a91f5766dd80e0df54d1ff3364a4d80c35950f",
+  "understandingCheck": {
+    "date": "2026-11-26",
+    "result": "confirmed",
+    "note": "pilot pre-approval: recommended option"
+  },
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Specify fixed-date and invalid-date CLI behavior in tests",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "command-line",
+      "requirements": ["REQ-004", "REQ-005"],
+      "files": ["tests/test_cli.py"],
+      "verification": {
+        "method": "test",
+        "ref": "PYTHONPATH=src python3 -m unittest discover -s tests -p test_cli.py",
+        "doneWhen": "The fixed-date boundary and invalid-date tests exist and fail because --today is not yet implemented; existing local-date and invalid --due regression tests remain present."
+      },
+      "origin": "change",
+      "status": "done"
+    },
+    {
+      "id": "T002",
+      "title": "Use an optional validated date for overdue filtering",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T001"],
+      "parallel": true,
+      "boundary": "command-line",
+      "requirements": ["REQ-004", "REQ-005"],
+      "files": ["src/todo/cli.py"],
+      "verification": {
+        "method": "test",
+        "ref": "PYTHONPATH=src python3 -m unittest discover -s tests",
+        "doneWhen": "The supplied valid date controls strict-before overdue filtering, omission uses the local date, and invalid dates produce the specified error without changing stored data."
+      },
+      "origin": "change",
+      "status": "done"
+    },
+    {
+      "id": "T003",
+      "title": "Document the overdue comparison date option",
+      "phase": "polish",
+      "kind": "docs",
+      "dependsOn": ["T001"],
+      "parallel": true,
+      "boundary": "documentation",
+      "requirements": ["REQ-004", "REQ-005"],
+      "files": ["README.md"],
+      "verification": {
+        "method": "review",
+        "ref": "README.md command examples and options",
+        "doneWhen": "The list documentation shows --today YYYY-MM-DD for overdue queries and states that omission uses the local date."
+      },
+      "origin": "change",
+      "status": "done"
+    }
+  ]
+}

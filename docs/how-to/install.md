@@ -50,6 +50,11 @@ npx skills add LearningGame-khy/sdd-skills -g         # for your user
 npx skills add LearningGame-khy/sdd-skills --list     # list the skills first
 ```
 
+### Codex notes
+
+- Codex loads skills from `.agents/skills/` (project) or `~/.agents/skills/` (user); `npx skills add ... -a codex` installs there. Ask for a skill by name ("use sdd-specify to ...") or describe the task.
+- In the default `workspace-write` sandbox, `.git` is read-only, so Codex cannot commit. The skills report the commit they could not make and continue; commit yourself before running `sdd-verify`, so its `baseCommit..HEAD` range contains the work.
+
 ## Manual or offline
 
 1. Download `sdd-skills-<version>.zip` and `SHA256SUMS` from [Releases](https://github.com/LearningGame-khy/sdd-skills/releases).

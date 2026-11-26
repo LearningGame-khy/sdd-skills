@@ -13,6 +13,8 @@ Produce `docs/sdd/NNNN-<summary>/tasks.json`, valid against `assets/tasks.schema
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 ## Check readiness
 
 - **Feature folder:** `plan.md` must exist. For tiers M and L, `plan-review.md` should end with `Gate: PASS`; if not, tell the user and continue only if they choose to.

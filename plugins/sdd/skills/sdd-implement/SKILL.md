@@ -13,6 +13,8 @@ Write the code for `docs/sdd/NNNN-<summary>/tasks.json`, task by task.
 
 Paths below that start with `assets/`, `references/`, or `scripts/` are inside this skill's folder (the folder that contains this SKILL.md). Read `references/conventions.md` before starting; it overrides anything here that seems to conflict.
 
+This skill does one step of the workflow. When it is done, report and name the next step, then stop: do not start another sdd-* skill unless the user asks for it in a new request.
+
 ## Check readiness
 
 - `tasks.json` exists and passes `sh scripts/validate.sh docs/sdd/NNNN-<summary>` (no FAIL).
