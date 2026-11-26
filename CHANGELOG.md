@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Release archives are now byte-identical across machines: file modes are fixed (644, or 755 for `.sh`) instead of following the local umask. Shell scripts also keep their executable bit when unzipped with tools that honor it.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added

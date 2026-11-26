@@ -29,6 +29,8 @@ with zipfile.ZipFile(name + ".zip", "w", zipfile.ZIP_DEFLATED) as z:
             path = os.path.join(base, f)
             info = zipfile.ZipInfo.from_file(path, arcname=os.path.relpath(path, name))
             info.date_time = (2026, 1, 1, 0, 0, 0)  # reproducible archive
+            mode = 0o755 if f.endswith(".sh") else 0o644  # ignore local umask
+            info.external_attr = (0o100000 | mode) << 16
             with open(path, "rb") as fh:
                 z.writestr(info, fh.read(), zipfile.ZIP_DEFLATED)
 ' "$name")
