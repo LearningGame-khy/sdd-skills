@@ -41,8 +41,8 @@ if [ "$h1" != "$h3" ]; then ok "hash: body changes change the hash"; else bad "h
 hp=$(cd "$scripts" && python3 -IB -c "import sys; sys.path.insert(0, '.'); import validate; print(validate.body_hash(sys.argv[1]))" "$f")
 expect_eq "hash: hash.sh and validate.py agree" "$h3" "$hp"
 
-# --- validate.sh on fixtures ----------------------------------------------------
-for fx in "$root"/tests/fixtures/*/; do
+# --- validate.sh on examples (must pass) and fixtures (invalid-* must fail) -----
+for fx in "$root"/docs/examples/*/ "$root"/tests/fixtures/*/; do
   name=$(basename "$fx")
   docs="$fx/docs/sdd"
   [ -d "$docs" ] || continue
@@ -56,13 +56,26 @@ for fx in "$root"/tests/fixtures/*/; do
   esac
 done
 
+# --- documentation links ------------------------------------------------------------
+broken=$(cd "$root" && python3 -IB - <<'PY'
+import glob, os, re
+files = ["README.md"] + [f for f in glob.glob("docs/**/*.md", recursive=True) if "/docs/sdd/" not in f]
+for f in files:
+    for m in re.finditer(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", open(f, encoding="utf-8").read()):
+        t = m.group(1)
+        if not t.startswith(("http://", "https://", "mailto:")) and not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), t))):
+            print(f"{f} -> {t}")
+PY
+)
+if [ -z "$broken" ]; then ok "docs: relative links resolve"; else bad "docs: broken links"; echo "$broken" | sed 's/^/     /'; fi
+
 # --- validate.sh mutation tests (each must be detected) -------------------------
-# Copy the passing fixture, break one thing, and expect a specific message.
+# Copy the passing example, break one thing, and expect a specific message.
 mutate() {
   label=$1; pattern=$2; shift 2
   m="$tmp/mut"
   rm -rf "$m"; mkdir -p "$m/docs"
-  cp -R "$root/tests/fixtures/bm/docs/sdd" "$m/docs/sdd"
+  cp -R "$root/docs/examples/bm/docs/sdd" "$m/docs/sdd"
   (cd "$m/docs/sdd" && sh -c "$*")
   if sh "$scripts/validate.sh" "$m/docs/sdd" 2>&1 | grep -q -- "$pattern"; then ok "detects: $label"; else bad "misses: $label"; fi
 }
@@ -89,7 +102,7 @@ mutate "spec edited after the plan" "WARN source-hash" \
 # --- validate.sh outside docs/sdd must not crash ---------------------------------
 o="$tmp/outside"
 rm -rf "$o"; mkdir -p "$o"
-cp -R "$root/tests/fixtures/bm/docs/sdd/." "$o/"
+cp -R "$root/docs/examples/bm/docs/sdd/." "$o/"
 out=$(sh "$scripts/validate.sh" "$o" 2>&1); code=$?
 if [ "$code" -le 1 ] && ! echo "$out" | grep -q Traceback; then ok "validate: runs outside docs/sdd without crashing"; else bad "validate: crashed outside docs/sdd"; fi
 

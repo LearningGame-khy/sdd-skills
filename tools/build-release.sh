@@ -17,6 +17,7 @@ for skill in "$root"/plugins/sdd/skills/sdd-*; do
   cp -R "$skill" "$stage/"
 done
 cp "$root/LICENSE" "$root/README.md" "$root/CHANGELOG.md" "$stage/"
+cp -R "$root/docs" "$stage/docs"
 find "$stage" -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 (cd "$dist" && python3 -I -c '

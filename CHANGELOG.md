@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- README shortened to an overview; installation, updating, usage, reference, and design notes moved to `docs/` (tutorials, how-to guides, reference, explanation).
+- The complete `bm` run moved from `tests/fixtures/` to `docs/examples/bm/` and is now the reference example for the tests.
+- Release archives include `docs/`, so the README links work offline.
+
 ### Fixed
 
 - Release archives are now byte-identical across machines: file modes are fixed (644, or 755 for `.sh`) instead of following the local umask. Shell scripts also keep their executable bit when unzipped with tools that honor it.
