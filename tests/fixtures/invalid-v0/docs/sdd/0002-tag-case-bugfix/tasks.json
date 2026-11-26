@@ -1,0 +1,93 @@
+{
+  "$schema": "./tasks.schema.json",
+  "template": "tasks@1.0.0",
+  "feature": "0002-tag-case-bugfix",
+  "source": {
+    "document": "change.md",
+    "sha256": "unknown"
+  },
+  "generated": "2026-11-20",
+  "updated": "2026-11-23",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Write failing tests for case-insensitive tag identity",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": ["REQ-009"],
+      "files": ["tests/test_store_tags.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_store_tags.py::test_tag_identity_ignores_case",
+        "doneWhen": "The new test fails on the current code: bm tag 5 Work after work leaves two tags."
+      },
+      "optional": false,
+      "origin": "change",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T002",
+      "title": "Lowercase tags in parse_tags before storing or comparing",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T001"],
+      "parallel": false,
+      "boundary": "tags",
+      "requirements": ["REQ-009"],
+      "files": ["src/bm/tags.py", "tests/test_tags.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_store_tags.py::test_tag_identity_ignores_case tests/test_tags.py",
+        "doneWhen": "test_tag_identity_ignores_case passes; list --tag WORK finds bookmarks tagged work."
+      },
+      "optional": false,
+      "origin": "change",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T003",
+      "title": "Add migration v3 that lowercases and merges existing tags",
+      "phase": "core",
+      "kind": "migration",
+      "dependsOn": ["T001"],
+      "parallel": true,
+      "boundary": "store",
+      "requirements": ["REQ-009", "MN-03"],
+      "files": ["src/bm/migrations.py", "tests/test_migration.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_migration.py::test_upgrade_v2_to_v3_merges_case_variants",
+        "doneWhen": "A v2 file with Work on bookmark 1 and work on bookmark 2 opens as v3 with one tag work linked to both."
+      },
+      "optional": false,
+      "origin": "change",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T004",
+      "title": "Run protected-behavior regression tests and full checks",
+      "phase": "integration",
+      "kind": "test",
+      "dependsOn": ["T002", "T003"],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": ["REQ-003", "REQ-006", "REQ-007", "REQ-008", "MN-02"],
+      "files": [],
+      "verification": {
+        "method": "test",
+        "ref": "pytest -q && ruff check . && mypy --strict src",
+        "doneWhen": "All five Protected Behavior tests pass and the full suite, ruff, and mypy exit 0."
+      },
+      "optional": false,
+      "origin": "change",
+      "status": "done",
+      "note": ""
+    }
+  ]
+}

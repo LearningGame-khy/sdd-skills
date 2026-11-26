@@ -1,0 +1,29 @@
+{
+  "template": "tasks@1.0.0",
+  "feature": "{{NNNN-summary}}",
+  "source": {
+    "document": "{{spec.md|change.md}}",
+    "bodySha256": "{{HASH_OR_unknown}}"
+  },
+  "generated": "{{YYYY-MM-DD}}",
+  "updated": "{{YYYY-MM-DD}}",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "{{IMPERATIVE_TITLE}}",
+      "phase": "{{setup|foundation|core|integration|polish}}",
+      "kind": "{{code|test|migration|docs|checkpoint}}",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "{{COMPONENT}}",
+      "requirements": ["{{REQ-NNN}}"],
+      "files": ["{{PATH}}"],
+      "verification": {
+        "method": "{{test|lint|typecheck|manual|review|metric|none}}",
+        "ref": "{{TEST_FILE_OR_COMMAND}}",
+        "doneWhen": "{{OBSERVABLE_CONDITION_WHEN_THE_TASK_IS_COMPLETED}}"
+      },
+      "status": "todo"
+    }
+  ]
+}

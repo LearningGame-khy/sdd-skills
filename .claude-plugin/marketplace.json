@@ -1,0 +1,15 @@
+{
+  "name": "sdd-skills",
+  "owner": { "name": "LearningGame-khy" },
+  "metadata": {
+    "description": "Spec Driven Development skills for Claude Code and other agents that support Agent Skills."
+  },
+  "plugins": [
+    {
+      "name": "sdd",
+      "source": "./plugins/sdd",
+      "description": "Spec Driven Development workflow: sdd-init, sdd-specify, sdd-clarify, sdd-review, sdd-plan, sdd-tasks, sdd-implement, sdd-verify, sdd-change.",
+      "category": "development"
+    }
+  ]
+}

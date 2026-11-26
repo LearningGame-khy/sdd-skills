@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Changes to template structure raise at least the minor version.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-26
+
+### Added
+
+- Nine skills: `sdd-init`, `sdd-specify`, `sdd-clarify`, `sdd-review`, `sdd-plan`, `sdd-tasks`, `sdd-implement`, `sdd-verify`, `sdd-change`.
+- Templates (version 1.0.0): constitution, feature index, spec, change, plan, review, tasks (`tasks.json` with JSON Schema), verify report.
+- Shared conventions: output layout under `docs/sdd/NNNN-<summary>/`, ID rules, EARS requirements, size tiers (XS, S, M, L), status values, body hashes, evidence tags.
+- Review lenses: product, engineering, qa, security, ux.
+- Scripts: `next-number.sh`, `hash.sh`, `validate.sh`.
+- Claude Code plugin marketplace (`sdd@sdd-skills`) and `npx skills` support.
+
+[Unreleased]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/LearningGame-khy/sdd-skills/releases/tag/v0.1.0

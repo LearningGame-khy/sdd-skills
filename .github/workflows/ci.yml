@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema (full tasks.json schema checks)
+        run: python -m pip install "jsonschema==4.23.0"
+
+      - name: Shared files are in sync
+        run: tools/sync-shared.sh --check
+
+      - name: Versions agree
+        run: tools/check-version.sh
+
+      - name: Script tests, fixtures, mutation tests
+        run: tests/run.sh
+
+      - name: Skill rules (frontmatter, size, portability)
+        run: |
+          status=0
+          for f in plugins/sdd/skills/*/SKILL.md; do
+            dir=$(basename "$(dirname "$f")")
+            name=$(sed -n 's/^name: //p' "$f" | head -1)
+            [ "$name" = "$dir" ] || { echo "::error file=$f::name '$name' must match folder '$dir'"; status=1; }
+            lines=$(wc -l < "$f")
+            [ "$lines" -le 500 ] || { echo "::error file=$f::SKILL.md has $lines lines (max 500)"; status=1; }
+            keys=$(awk 'NR==1&&/^---$/{fm=1;next} fm&&/^---$/{exit} fm&&/^[a-z-]+:/{sub(/:.*/,"");print}' "$f")
+            for k in $keys; do
+              case "$k" in name|description|license|compatibility|metadata|allowed-tools) ;; *) echo "::error file=$f::non-standard frontmatter key '$k'"; status=1 ;; esac
+            done
+            if grep -n '\${CLAUDE_' "$f"; then echo "::error file=$f::Claude-only variables are not portable"; status=1; fi
+          done
+          if find plugins -type l | grep -q .; then echo "::error::symlinks are not allowed in plugins/"; status=1; fi
+          exit $status
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: npx skills finds all nine skills
+        run: |
+          count=$(npx -y skills@1.9.0 add . --list 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -c '^│    sdd-')
+          echo "skills found: $count"
+          [ "$count" -eq 9 ]
+
+      - name: Release archive builds
+        run: tools/build-release.sh

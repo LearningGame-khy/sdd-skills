@@ -1,0 +1,126 @@
+{
+  "template": "tasks@1.0.0",
+  "feature": "0002-untag-ignore-case",
+  "source": {
+    "document": "change.md",
+    "bodySha256": "0f8ad2afc59dc2b1b3e74e94b4bb497b4840ddbbdcca44654fa6c895a144a7fa"
+  },
+  "generated": "2026-11-26",
+  "updated": "2026-11-26",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Add test_untag_ignores_case reproducing G-01",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [],
+      "parallel": false,
+      "boundary": "tests",
+      "requirements": [
+        "REQ-011",
+        "EC-07"
+      ],
+      "files": [
+        "tests/test_cli.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_ignores_case",
+        "doneWhen": "The new test exists and fails because bookmark 1 is still listed under tag work"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T002",
+      "title": "Normalize tags in Store.remove_tags",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": [
+        "T001"
+      ],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": [
+        "REQ-011",
+        "EC-07"
+      ],
+      "files": [
+        "src/bm/store.py"
+      ],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_ignores_case",
+        "doneWhen": "test_untag_ignores_case passes and mypy src is clean"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T003",
+      "title": "Regression: untag still removes only the given tags",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [
+        "T002"
+      ],
+      "parallel": true,
+      "boundary": "tests",
+      "requirements": [
+        "REQ-004"
+      ],
+      "files": [],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_removes_only_given",
+        "doneWhen": "The existing test passes unchanged after T002"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T004",
+      "title": "Regression: untag of a missing tag still exits 0",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [
+        "T002"
+      ],
+      "parallel": true,
+      "boundary": "tests",
+      "requirements": [
+        "REQ-004"
+      ],
+      "files": [],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_untag_missing_tag_ok",
+        "doneWhen": "The existing test passes unchanged after T002"
+      },
+      "status": "done",
+      "origin": "change"
+    },
+    {
+      "id": "T005",
+      "title": "Regression: other bookmarks' tags stay unchanged",
+      "phase": "core",
+      "kind": "test",
+      "dependsOn": [
+        "T002"
+      ],
+      "parallel": true,
+      "boundary": "tests",
+      "requirements": [
+        "MN-01"
+      ],
+      "files": [],
+      "verification": {
+        "method": "test",
+        "ref": "python3 -m unittest tests.test_cli.TagTest.test_other_bookmarks_untouched",
+        "doneWhen": "The existing test passes unchanged after T002"
+      },
+      "status": "done",
+      "origin": "change"
+    }
+  ]
+}

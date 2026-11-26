@@ -1,0 +1,32 @@
+# shared/ → plugins/sdd/skills/<skill>/ copy list
+# Format: <skill|*> <path relative to shared/>
+#   "*" means every skill listed in SKILLS below.
+# tools/sync-shared.sh copies each file to the same relative path inside the skill folder.
+# tools/sync-shared.sh --check fails if any copy is missing or differs from its source (run in CI).
+# Never symlink: npx skills drops links that point outside a skill folder.
+
+SKILLS sdd-init sdd-specify sdd-clarify sdd-review sdd-plan sdd-tasks sdd-implement sdd-verify sdd-change
+
+# Every skill follows the same rules and can validate any artifact,
+# so every skill carries the conventions, the scripts, and all templates.
+* references/conventions.md
+* scripts/next-number.sh
+* scripts/hash.sh
+* scripts/validate.sh
+* scripts/validate.py
+* assets/constitution-template.md
+* assets/readme-template.md
+* assets/spec-template.md
+* assets/change-template.md
+* assets/plan-template.md
+* assets/review-template.md
+* assets/tasks-template.json
+* assets/tasks.schema.json
+* assets/verify-report-template.md
+
+# Review lenses
+sdd-review references/lenses/product.md
+sdd-review references/lenses/engineering.md
+sdd-review references/lenses/qa.md
+sdd-review references/lenses/security.md
+sdd-review references/lenses/ux.md

@@ -1,0 +1,193 @@
+{
+  "$schema": "./tasks.schema.json",
+  "template": "tasks@1.0.0",
+  "feature": "0001-bookmark-tags",
+  "source": {
+    "document": "spec.md",
+    "sha256": "ae3e31938b66a89f2540333ce3e4c9434212a6372b434e454724d92e05db593b"
+  },
+  "generated": "2026-11-06",
+  "updated": "2026-11-12",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Add schema migration v2 with tags and bookmark_tags tables",
+      "phase": "foundation",
+      "kind": "migration",
+      "dependsOn": [],
+      "parallel": true,
+      "boundary": "store",
+      "requirements": ["MN-02", "REQ-008"],
+      "files": ["src/bm/migrations.py", "src/bm/store.py", "tests/test_migration.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_migration.py::test_upgrade_v1_to_v2",
+        "doneWhen": "A v1 database with three bookmarks opens as v2 with the same three bookmarks and empty tag tables; foreign_keys pragma is on."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T002",
+      "title": "Create tags module that validates and parses tag arguments",
+      "phase": "foundation",
+      "kind": "code",
+      "dependsOn": [],
+      "parallel": true,
+      "boundary": "tags",
+      "requirements": ["REQ-006", "EC-01", "EC-08"],
+      "files": ["src/bm/tags.py", "tests/test_tags.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_tags.py",
+        "doneWhen": "32-character tag accepted, 33 rejected, space and non-ASCII rejected, duplicates in one call collapsed."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T003",
+      "title": "Add Store methods to attach, detach, and filter by tag",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T001", "T002"],
+      "parallel": false,
+      "boundary": "store",
+      "requirements": ["REQ-001", "REQ-002", "REQ-008", "REQ-009", "MN-01", "EC-05", "EC-09"],
+      "files": ["src/bm/store.py", "tests/test_store_tags.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_store_tags.py",
+        "doneWhen": "Attach is idempotent, detach removes unused tag rows, rm cascades, Work and work stay distinct, URL and title unchanged."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T004",
+      "title": "Add bm tag and bm untag subcommands",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T003"],
+      "parallel": true,
+      "boundary": "cli",
+      "requirements": ["REQ-001", "REQ-002", "REQ-005", "REQ-006", "REQ-007", "EC-02", "EC-10"],
+      "files": ["src/bm/cli.py", "tests/test_tags_cli.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_tags_cli.py",
+        "doneWhen": "Exit codes 0/1/2 and stderr texts match plan Interfaces & Contracts for every row."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T005",
+      "title": "Show sorted tags in list rows and fit rows to terminal width",
+      "phase": "core",
+      "kind": "code",
+      "dependsOn": ["T003"],
+      "parallel": true,
+      "boundary": "render",
+      "requirements": ["REQ-004", "REQ-010", "EC-03"],
+      "files": ["src/bm/render.py", "tests/test_render.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_render.py",
+        "doneWhen": "format_row shows [a, b] sorted after the title and returns at most width characters for widths 40, 80, 120."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T006",
+      "title": "Add --tag option to bm list with empty-result message",
+      "phase": "integration",
+      "kind": "code",
+      "dependsOn": ["T004", "T005"],
+      "parallel": false,
+      "boundary": "cli",
+      "requirements": ["REQ-003"],
+      "files": ["src/bm/cli.py", "tests/test_list_cli.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest tests/test_list_cli.py",
+        "doneWhen": "Filter returns only tagged bookmarks; no match prints No bookmarks tagged '<tag>'. with exit 0."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T007",
+      "title": "Add performance test for tag filter on 10,000 bookmarks",
+      "phase": "integration",
+      "kind": "test",
+      "dependsOn": ["T006"],
+      "parallel": true,
+      "boundary": "store",
+      "requirements": ["SC-01"],
+      "files": ["tests/test_perf.py"],
+      "verification": {
+        "method": "test",
+        "ref": "pytest -m slow tests/test_perf.py::test_filter_10k_under_1s",
+        "doneWhen": "Timed filter call completes in at most 1.0 s on the CI runner."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "id": "T008",
+      "title": "Check list line width manually in three real terminals",
+      "phase": "polish",
+      "kind": "checkpoint",
+      "dependsOn": ["T006"],
+      "parallel": true,
+      "boundary": "render",
+      "requirements": ["REQ-010"],
+      "files": [],
+      "verification": {
+        "method": "manual",
+        "ref": "verify-report.md Human Verification Needed step 1",
+        "doneWhen": "In GNOME Terminal, iTerm2, and tmux at 80 columns, no bm list line wraps and tags stay visible."
+      },
+      "optional": false,
+      "origin": "plan",
+      "status": "blocked",
+      "note": "Waiting for the maintainer to run the manual check; the agent has no real terminal."
+    },
+    {
+      "id": "T009",
+      "title": "Document tag commands in README and help text",
+      "phase": "polish",
+      "kind": "docs",
+      "dependsOn": ["T006"],
+      "parallel": true,
+      "boundary": "docs",
+      "requirements": [],
+      "files": ["README.md"],
+      "verification": {
+        "method": "review",
+        "ref": "README.md#tags",
+        "doneWhen": "README shows one example each for tag, untag, and list --tag."
+      },
+      "optional": true,
+      "origin": "plan",
+      "status": "done",
+      "note": ""
+    }
+  ]
+}
