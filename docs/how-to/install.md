@@ -34,7 +34,7 @@ Each teammate trusts the folder when Claude Code asks, then runs once:
 claude plugin install sdd@sdd-skills --scope project
 ```
 
-To pin a version, add the marketplace at a tag: `/plugin marketplace add LearningGame-khy/sdd-skills#v0.2.0`.
+To pin a version, add the marketplace at a tag: `/plugin marketplace add LearningGame-khy/sdd-skills#v0.3.0`.
 
 ## Claude Code — organization
 

@@ -3,7 +3,7 @@ name: sdd-review
 description: Review an SDD spec.md, plan.md, or change.md from several angles (product, engineering, qa, security, ux lenses) and record findings, decisions, and a pass/blocked gate in spec-review.md, plan-review.md, or change-review.md. Reviewing is read-only; approved fixes are applied afterwards with the user's consent. Use for tier M and L features before planning and before task breakdown, or whenever the user asks to review a spec, plan, or change.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 

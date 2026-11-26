@@ -3,7 +3,7 @@ name: sdd-tasks
 description: Break an SDD plan.md (or a change.md) into an ordered, dependency-aware task list in tasks.json, where every task names the requirements it serves, the files it touches, and how its completion is verified. Use after sdd-plan (or after sdd-change for changes), or when the user asks for tasks or an implementation checklist.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 

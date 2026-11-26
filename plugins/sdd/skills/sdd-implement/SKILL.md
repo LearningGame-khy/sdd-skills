@@ -3,7 +3,7 @@ name: sdd-implement
 description: Implement an SDD feature or change by working through its tasks.json in dependency order, keeping task status up to date and staying inside the planned files. For tier M and L work it first summarizes its understanding of the spec and plan and asks the user to confirm. Use after sdd-tasks, or when the user asks to implement, build, or continue an SDD feature.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 

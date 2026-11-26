@@ -3,7 +3,7 @@ name: sdd-verify
 description: Verify an implemented SDD feature or change against its documents — run deterministic checks, prove each requirement, must-not, and edge case with evidence, detect traceability gaps and scope drift, and write verify-report.md with a passed, gaps-found, or needs-human verdict. Gaps become new tasks. Also records human verification results. Use after sdd-implement, or when the user asks to verify, check, or sign off an SDD feature.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 

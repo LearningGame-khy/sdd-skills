@@ -3,7 +3,7 @@ name: sdd-change
 description: Change an existing SDD feature — bug fix, behavior change, removal, or refactor — by writing change.md in a new docs/sdd/NNNN-summary/ folder with only the added, modified, and removed requirements and the behavior to protect, then, after verification passes, merge the change back into the original spec so specs stay current. Use when the user wants to fix or change something that an existing spec.md already describes, or asks to merge a verified change.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 

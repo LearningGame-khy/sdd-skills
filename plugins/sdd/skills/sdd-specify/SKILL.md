@@ -3,7 +3,7 @@ name: sdd-specify
 description: Write the specification (spec.md) for a new feature under docs/sdd/NNNN-summary/ — what and why, EARS requirements with scenarios, must-not rules, edge cases, success metrics, and scope. Use when the user describes a new feature to build with Spec Driven Development, or asks to write or start a spec. For changes to a feature that already has a spec, use sdd-change instead.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   part-of: sdd-skills
 ---
 
