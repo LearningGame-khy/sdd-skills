@@ -1,10 +1,19 @@
 {
   "name": "sdd",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec Driven Development skills: constitution, spec, clarify, multi-lens review, plan, tasks, implement, verify, and change merge, with fixed templates under docs/sdd/.",
-  "author": { "name": "LearningGame-khy" },
+  "author": {
+    "name": "LearningGame-khy"
+  },
   "homepage": "https://github.com/LearningGame-khy/sdd-skills",
   "repository": "https://github.com/LearningGame-khy/sdd-skills",
   "license": "MIT",
-  "keywords": ["spec-driven-development", "sdd", "specification", "planning", "review", "verification"]
+  "keywords": [
+    "spec-driven-development",
+    "sdd",
+    "specification",
+    "planning",
+    "review",
+    "verification"
+  ]
 }

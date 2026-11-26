@@ -4,14 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-26
+
 ### Changed
 
+- Every skill now does one step and stops: it names the next step but never starts another sdd-* skill unless the user asks. Pre-approved answers to questions are not a request to continue (found when Codex ran a whole change flow in one request).
+- The verify report template gains an "Unrelated changes in the range (not gaps)" line under Scope Drift.
 - README shortened to an overview; installation, updating, usage, reference, and design notes moved to `docs/` (tutorials, how-to guides, reference, explanation).
 - The complete `bm` run moved from `tests/fixtures/` to `docs/examples/bm/` and is now the reference example for the tests.
-- Release archives include `docs/`, so the README links work offline.
-
-- Every skill now does one step and stops: it names the next step but never starts another sdd-* skill unless the user asks. Pre-approved answers to questions are not a request to continue (found when Codex ran a whole change flow in one request).
 - New example `docs/examples/todo`, produced with OpenAI Codex, and Codex notes in the install guide (read-only `.git` in the default sandbox).
+- Release archives include `docs/`, so the README links work offline.
 
 ### Fixed
 
@@ -31,5 +33,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Scripts: `next-number.sh`, `hash.sh`, `validate.sh`.
 - Claude Code plugin marketplace (`sdd@sdd-skills`) and `npx skills` support.
 
-[Unreleased]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LearningGame-khy/sdd-skills/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/LearningGame-khy/sdd-skills/releases/tag/v0.1.0

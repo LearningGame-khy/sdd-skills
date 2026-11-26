@@ -3,7 +3,7 @@ name: sdd-init
 description: Set up Spec Driven Development in a project. Creates docs/sdd/ with the project constitution (principles, each tied to how it is enforced) and the feature index. Use when a project starts using SDD, or when the user asks to create or amend the project constitution or SDD principles.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   part-of: sdd-skills
 ---
 

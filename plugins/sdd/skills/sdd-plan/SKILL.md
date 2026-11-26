@@ -3,7 +3,7 @@ name: sdd-plan
 description: Write the technical plan (plan.md) for an SDD feature from its spec.md — architecture, reuse of existing code, boundaries, decisions, data model, interfaces, file plan, and a traceability table that maps every requirement to how it will be verified. Use after the spec is ready (and reviewed for tiers M and L), or when the user asks to plan or design a specified feature.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   part-of: sdd-skills
 ---
 

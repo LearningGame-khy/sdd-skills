@@ -3,7 +3,7 @@ name: sdd-clarify
 description: Resolve open questions in an SDD spec by asking the user targeted questions one at a time and writing the answers back into spec.md (Clarifications section and the affected requirements). Use after sdd-specify when the spec has [NEEDS CLARIFICATION] markers, unresolved edge cases, Readiness gaps, or [ASSUMED] items the user should confirm, or when the user asks to clarify a spec.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   part-of: sdd-skills
 ---
 
